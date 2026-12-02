@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#09130f">
+    <title>Lumi Club — игровой клуб</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css?v=dice-cubes-v10">
+  </head>
+  <body>
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#/lobby" aria-label="Lumi Club — лобби">
+          <span class="brand-icon">L</span>
+          <span class="brand-word">LUMI<span>CLUB</span></span>
+        </a>
+        <div class="side-label">ПРОСТРАНСТВО</div>
+        <nav class="side-nav" aria-label="Основная навигация">
+          <a class="nav-link" href="#/lobby" data-route="lobby"><span class="nav-glyph">⌂</span> Лобби</a>
+          <a class="nav-link" href="#/history" data-route="history"><span class="nav-glyph">◷</span> История</a>
+          <a class="nav-link" href="#/wallet" data-route="wallet"><span class="nav-glyph">◈</span> Кошелёк</a>
+        </nav>
+        <div class="side-label games-label">ИГРЫ <span>13</span></div>
+        <nav class="game-nav" aria-label="Игры">
+          <a class="game-nav-link" href="#/game/crash" data-game-link="crash"><span class="nav-mini crash-mini">↗</span> Crash</a>
+          <a class="game-nav-link" href="#/game/slots" data-game-link="slots"><span class="nav-mini slots-mini">7</span> Слоты</a>
+          <a class="game-nav-link" href="#/game/roulette" data-game-link="roulette"><span class="nav-mini roulette-mini">◉</span> Рулетка</a>
+          <a class="game-nav-link" href="#/game/blackjack" data-game-link="blackjack"><span class="nav-mini cards-mini">A</span> Блэкджек</a>
+          <a class="game-nav-link" href="#/game/plinko" data-game-link="plinko"><span class="nav-mini plinko-mini">⋱</span> Плинко</a>
+          <a class="game-nav-link" href="#/game/limbo" data-game-link="limbo"><span class="nav-mini limbo-mini">∞</span> Лимбо</a>
+          <a class="game-nav-link" href="#/game/hilo" data-game-link="hilo"><span class="nav-mini hilo-mini">↑</span> Выше / ниже</a>
+          <a class="game-nav-link" href="#/game/keno" data-game-link="keno"><span class="nav-mini keno-mini">▦</span> Кено</a>
+          <a class="game-nav-link" href="#/game/dice" data-game-link="dice"><span class="nav-mini dice-mini">⚄</span> Кости</a>
+          <a class="game-nav-link" href="#/game/coinflip" data-game-link="coinflip"><span class="nav-mini coin-mini">✦</span> Монетка</a>
+          <a class="game-nav-link" href="#/game/mines" data-game-link="mines"><span class="nav-mini mines-mini">◆</span> Мины</a>
+          <a class="game-nav-link" href="#/game/wheel" data-game-link="wheel"><span class="nav-mini wheel-mini">◒</span> Колесо удачи</a>
+          <a class="game-nav-link" href="#/game/tower" data-game-link="tower"><span class="nav-mini tower-mini">⌃</span> Башня</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="safe-mark"><span>✦</span> Баланс в монетах</div>
+          <p>Настройки аккаунта и баланс — в личном кабинете</p>
+        </div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="topbar">
+          <button class="mobile-menu" id="nav-toggle" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <div class="breadcrumbs"><span>LUMI CLUB</span><i>/</i><b id="page-label">Лобби</b></div>
+          <div class="top-actions">
+            <div class="balance-pill"><span class="balance-symbol">◈</span><span id="coin-count">—</span><small>МОНЕТ</small></div>
+            <div id="account-actions"><button class="button button-quiet" id="login-open">Войти</button><button class="button button-primary" id="register-open">Создать аккаунт</button></div>
+            <div class="profile hidden" id="profile" tabindex="-1"><span class="avatar" id="avatar">L</span><span id="profile-name">Игрок</span><button class="logout-button" id="logout" aria-label="Выйти">↗</button></div>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="view lobby-view" id="lobby-view">
+            <div class="lobby-banner">
+              <div class="banner-copy">
+                <div class="eyebrow"><span class="pulse-dot"></span> ТВОЯ ИГРОВАЯ КОМНАТА</div>
+                <h1>Твой ход.<br><span>Твои правила.</span></h1>
+                <p>Тринадцать игровых столов. 500 монет для старта. Выбирай свой ритм.</p>
+                <a class="button button-primary banner-button" href="#/game/crash">Начать с Crash <span>↗</span></a>
+              </div>
+              <div class="banner-art" aria-hidden="true">
+                <div class="banner-orbit orbit-a"></div><div class="banner-orbit orbit-b"></div>
+                <div class="banner-token token-main">✦</div><div class="banner-token token-small token-1">7</div>
+                <div class="banner-token token-small token-2">↗</div><div class="banner-token token-small token-3">♦</div>
+                <span class="banner-spark spark-a">✧</span><span class="banner-spark spark-b">✦</span>
+              </div>
+              <div class="banner-note"><b>01</b><span>Стартовый баланс — 500 монет</span></div>
+            </div>
+
+            <div class="catalog-heading" id="game-catalog">
+              <div><div class="eyebrow">ВЫБИРАЙ НАСТРОЕНИЕ</div><h2>Игровой зал</h2></div>
+              <div class="catalog-meta"><span class="live-dot"></span> 13 ИГР ДОСТУПНО</div>
+            </div>
+            <div class="catalog-filters" role="group" aria-label="Фильтр игр">
+              <button class="catalog-filter active" type="button" data-filter="all" aria-pressed="true">Все игры <span>13</span></button>
+              <button class="catalog-filter" type="button" data-filter="action" aria-pressed="false">Динамика</button>
+              <button class="catalog-filter" type="button" data-filter="table" aria-pressed="false">Столы</button>
+              <button class="catalog-filter" type="button" data-filter="cards" aria-pressed="false">Карты</button>
+              <button class="catalog-filter" type="button" data-filter="strategy" aria-pressed="false">Стратегия</button>
+            </div>
+            <div class="game-catalog">
+              <a class="catalog-card card-crash" href="#/game/crash" data-game="crash" data-category="action">
+                <span class="card-badge">ВЫБОР ИГРОКОВ</span><span class="catalog-art crash-art"><span>✈</span><i class="trail"></i><b>1.82x</b></span>
+                <span class="catalog-title">Crash</span><span class="catalog-sub">Забери до взлёта</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-slots" href="#/game/slots" data-game="slots" data-category="table">
+                <span class="catalog-art slots-art"><span>🍒</span><span>7️⃣</span><span>💎</span></span>
+                <span class="catalog-title">Слоты</span><span class="catalog-sub">Поймай комбинацию</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-roulette" href="#/game/roulette" data-game="roulette" data-category="table">
+                <span class="catalog-art roulette-art"><span class="roulette-orb">L</span></span>
+                <span class="catalog-title">Рулетка</span><span class="catalog-sub">Красное или чёрное?</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-blackjack" href="#/game/blackjack" data-game="blackjack" data-category="cards">
+                <span class="catalog-art blackjack-art"><span class="mini-card">A<span>♥</span></span><span class="mini-card mini-card-back">K<span>♠</span></span></span>
+                <span class="catalog-title">Блэкджек</span><span class="catalog-sub">Сыграй против дилера</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-plinko" href="#/game/plinko" data-game="plinko" data-category="action">
+                <span class="catalog-art plinko-art"><span>⠿</span><i>●</i></span>
+                <span class="catalog-title">Плинко</span><span class="catalog-sub">Путь решают отскоки</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-limbo" href="#/game/limbo" data-game="limbo" data-category="action">
+                <span class="catalog-art limbo-art"><span>∞</span><b>×</b></span>
+                <span class="catalog-title">Лимбо</span><span class="catalog-sub">Проверь свой порог</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-hilo" href="#/game/hilo" data-game="hilo" data-category="cards">
+                <span class="catalog-art hilo-art"><span class="mini-card">9<span>♠</span></span><span class="hilo-arrow">↑</span></span>
+                <span class="catalog-title">Выше / ниже</span><span class="catalog-sub">Угадай следующую карту</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-keno" href="#/game/keno" data-game="keno" data-category="strategy">
+                <span class="catalog-art keno-art"><span>07</span><span>18</span><span>33</span></span>
+                <span class="catalog-title">Кено</span><span class="catalog-sub">Настрой поле и выбери числа</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-dice" href="#/game/dice" data-game="dice" data-category="table">
+                <span class="catalog-art dice-art"><span>⚄</span><span>⚂</span></span>
+                <span class="catalog-title">Кости</span><span class="catalog-sub">Больше или меньше 10</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-coin" href="#/game/coinflip" data-game="coinflip" data-category="table">
+                <span class="catalog-art coin-art"><span>✦</span></span>
+                <span class="catalog-title">Монетка</span><span class="catalog-sub">Орёл или решка?</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-mines" href="#/game/mines" data-game="mines" data-category="strategy">
+                <span class="catalog-art mines-art"><span>◆</span><span>◆</span><span>◆</span><i>✹</i></span>
+                <span class="catalog-title">Мины</span><span class="catalog-sub">Открой безопасное поле</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-wheel" href="#/game/wheel" data-game="wheel" data-category="action">
+                <span class="catalog-art wheel-art"><span>◒</span><i>4x</i></span>
+                <span class="catalog-title">Колесо удачи</span><span class="catalog-sub">Выбери сектор до вращения</span><span class="catalog-arrow">↗</span>
+              </a>
+              <a class="catalog-card card-tower" href="#/game/tower" data-game="tower" data-category="strategy">
+                <span class="catalog-art tower-art"><span>⌃</span><i>⌃</i><b>⌃</b></span>
+                <span class="catalog-title">Башня</span><span class="catalog-sub">Поднимайся этаж за этажом</span><span class="catalog-arrow">↗</span>
+              </a>
+            </div>
+            <div class="lobby-footnote"><span>✦</span> Новым аккаунтам начисляется 500 монет. Условия пополнения и вывода указаны в кошельке.</div>
+          </section>
+
+          <section class="view game-view hidden" id="game-view">
+            <div class="game-view-heading">
+              <a href="#/lobby" class="back-link">← <span>Все игры</span></a>
+              <div class="game-title-block"><div class="eyebrow" id="game-category">ИГРОВОЙ ЗАЛ</div><h1 id="game-title">Crash</h1><p id="game-description"></p><details class="game-rules"><summary>Краткие правила</summary><p id="game-rules"></p></details></div>
+              <span class="odds-indicator" id="win-chance-display">✦ Баланс в монетах</span>
+            </div>
+            <div class="game-layout">
+              <section class="game-board-shell">
+                <div class="board-topline"><span class="board-live"><i></i> ИГРОВОЙ РАУНД</span><span class="round-number" id="round-number">РАУНД #001</span></div>
+                <div class="game-board" id="game-board"></div>
+                <div class="board-message" id="play-message" aria-live="polite">Сделай ставку, чтобы начать игру.</div>
+              </section>
+              <aside class="bet-panel">
+                <div class="panel-heading"><div><span class="eyebrow">ТВОЙ ХОД</span><h2 id="bet-panel-title">Сделай ставку</h2></div><span class="panel-mark">01</span></div>
+                <label class="bet-label" for="bet">Размер ставки</label>
+                <div class="bet-input-row"><input id="bet" type="number" value="50" min="1" max="360287970189" step="1" inputmode="numeric"><span>МОНЕТ</span></div>
+                <div class="bet-boundaries"><button type="button" data-bet-boundary="min">MIN · 1</button><button type="button" data-bet-boundary="max" disabled>MAX · БАЛАНС</button></div>
+                <div class="bet-presets"><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="250">250</button></div>
+                <div class="option-control hidden" id="option-control"><span id="option-label">ВЫБЕРИ ВАРИАНТ</span><div id="options" role="group" aria-labelledby="option-label"></div></div>
+                <button class="button button-primary play-button" id="play-button">Играть <span>↗</span></button>
+                <div class="panel-disclaimer"><span>◈</span><span>Ставки считаются в монетах аккаунта.<br>Условия кошелька указаны отдельно.</span></div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view history-view hidden" id="history-view">
+            <div class="history-heading"><div class="eyebrow">ТВОЙ АККАУНТ</div><h1>История игр</h1><p>Результаты сохраняются на сервере и доступны после перезагрузки.</p></div>
+            <div class="history-summary" id="history-summary" aria-live="polite">
+              <article><span>Чистый выигрыш</span><b class="summary-won" id="history-won">0 монет</b></article>
+              <article><span>Чистый проигрыш</span><b class="summary-lost" id="history-lost">0 монет</b></article>
+              <article><span>Завершено раундов</span><b id="history-rounds">0</b></article>
+            </div>
+            <div class="history-list" id="recent-list" aria-live="polite"><div class="history-empty">Сыграй первый раунд — он появится здесь.</div></div>
+            <p class="wallet-feedback" id="history-error" aria-live="polite"></p>
+            <button class="button button-quiet hidden" id="history-more" type="button">Показать ещё</button>
+          </section>
+
+          <section class="view wallet-view hidden" id="wallet-view">
+            <div class="history-heading"><div class="eyebrow">CRYPTO · NOWPAYMENTS</div><h1>Криптокошелёк</h1><p>Оплата проходит на защищённой странице процессинга: выбери доступную монету и сеть там.</p></div>
+            <div class="wallet-grid">
+              <form class="wallet-card" id="deposit-form">
+                <div class="eyebrow">ПОПОЛНЕНИЕ · КРИПТОПРОЦЕССИНГ</div><h2>Создать счёт</h2>
+                <label for="deposit-amount" id="deposit-amount-label">Сумма пополнения, USD</label><input id="deposit-amount" type="number" min="1" max="100000" step="0.01" value="10" required>
+                <p class="wallet-hint" id="wallet-rate">Выбери удобную монету на странице оплаты. Зачисление после подтверждённого callback.</p>
+                <button class="button button-primary" type="submit">Создать счёт на оплату</button>
+                <p class="wallet-feedback" id="deposit-feedback" aria-live="polite"></p>
+                <div class="deposit-instructions hidden" id="deposit-instructions">
+                  <a class="button button-primary hidden" id="deposit-invoice-link" href="#" target="_blank" rel="noopener noreferrer">Открыть страницу оплаты</a>
+                  <div id="deposit-tron-details">
+                    <img class="deposit-qr" id="deposit-qr" alt="QR-код TRON-адреса для пополнения">
+                    <div class="deposit-address-box"><span>АДРЕС ПОЛУЧЕНИЯ · TRC-20</span><code id="deposit-address"></code><button class="button button-quiet" id="copy-deposit-address" type="button">Скопировать адрес</button></div>
+                    <div class="deposit-amount-box"><span>ОТПРАВЬ РОВНО</span><strong id="deposit-quoted-amount"></strong><small>USDT · TRON (TRC-20)</small></div>
+                  </div>
+                </div>
+              </form>
+              <form class="wallet-card" id="withdraw-form">
+                <div class="eyebrow">ВЫВОД · ПОДТВЕРЖДЕНИЕ АДМИНИСТРАТОРА</div><h2>Заявка на вывод</h2>
+                <label for="withdraw-amount">Сумма, USDT</label><input id="withdraw-amount" type="number" min="0.000001" max="100000" step="0.000001" value="1" required>
+                <label for="withdraw-destination" id="withdraw-destination-label">Адрес кошелька для настроенной сети</label><input id="withdraw-destination" type="text" minlength="10" maxlength="256" placeholder="Адрес USDT" required>
+                <p class="wallet-hint" id="withdraw-hint">Монеты резервируются. Заявка попадёт администратору на подтверждение перед отправкой через процессинг.</p>
+                <button class="button button-primary" type="submit">Подать заявку</button>
+                <p class="wallet-feedback" id="withdraw-feedback" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="wallet-transactions">
+              <div class="catalog-heading"><div><div class="eyebrow">БЛОКЧЕЙН И ОПЕРАЦИИ</div><h2>История кошелька</h2></div><button class="button button-quiet" id="wallet-refresh" type="button">Обновить</button></div>
+              <div class="wallet-transaction-list" id="wallet-transactions"><div class="history-empty">Здесь появятся тестовые операции.</div></div>
+            </div>
+          </section>
+        </main>
+        <footer class="footer"><span>LUMI CLUB <i>·</i> ИГРОВОЙ КЛУБ</span><span>История и настройки аккаунта</span></footer>
+      </div>
+    </div>
+
+    <div class="mobile-scrim hidden" id="mobile-scrim"></div>
+    <div class="modal-backdrop hidden" id="auth-modal">
+      <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+        <div class="modal-mark">L</div>
+        <div class="eyebrow">ДОБРО ПОЖАЛОВАТЬ В LUMI</div>
+        <h2 id="modal-title">Твоё место уже ждёт.</h2>
+        <p id="modal-subtitle">Создай аккаунт, чтобы начать игру.</p>
+        <form id="auth-form">
+          <label>Номер телефона<input id="phone" type="tel" placeholder="+7 999 123 45 67" autocomplete="tel" required></label>
+          <label>Никнейм<input id="nickname" type="text" placeholder="УдачливыйИгрок" minlength="2" maxlength="18" autocomplete="nickname" required></label>
+          <label>Пароль<input id="account-password" type="password" minlength="12" maxlength="200" autocomplete="current-password" required></label>
+          <button class="button button-primary auth-submit" id="auth-submit" type="submit">Создать аккаунт <span>↗</span></button>
+        </form>
+        <p class="auth-error" id="auth-error" aria-live="polite"></p>
+        <button class="auth-switch" id="auth-switch">Уже есть аккаунт? <b>Войти</b></button>
+        <div class="privacy-note">Ставки и выплаты отображаются в монетах. Пополнение и вывод доступны при включённой оператором платёжной конфигурации.</div>
+      </section>
+    </div>
+    <script src="/app.js?v=dice-cubes-v10"></script>
+  </body>
+</html>

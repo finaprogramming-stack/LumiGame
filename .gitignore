@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.agent-cache/
+data/
+AUDIT_REPORT.md
+.dice-before.png

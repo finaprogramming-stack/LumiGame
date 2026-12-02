@@ -1,0 +1,47 @@
+.admin-body { min-height: 100vh; background: radial-gradient(ellipse at 70% 0,#20243a 0,transparent 42%),var(--bg); }
+.admin-shell { width: min(1120px,calc(100% - 36px)); margin: 0 auto; padding: 24px 0 56px; }
+.admin-header,.admin-header > div,.admin-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.admin-header { min-height: 54px; margin-bottom: 48px; }
+.admin-header .brand { margin: 0; }
+.admin-header > div { justify-content: flex-end; }
+.admin-mode { color: var(--mint); font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.admin-login { width: min(440px,100%); margin: 12vh auto 0; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: #111925; }
+.admin-login h1,.admin-title-row h1 { margin: 8px 0 10px; font: 600 28px "Outfit",sans-serif; }
+.admin-login p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.admin-login code { color: var(--mint); }
+.admin-login form { display: grid; gap: 10px; margin-top: 20px; }
+.admin-login label { color: var(--soft); font-size: 11px; }
+.admin-login input { min-height: 42px; padding: 0 12px; border: 1px solid #293748; border-radius: 8px; outline: none; background: #0c131d; color: var(--text); }
+.admin-login input:focus { border-color: var(--mint); }
+.admin-login .button { margin-top: 5px; }
+.admin-error { min-height: 18px; color: #ff91ad; font-size: 11px; }
+.admin-title-row { margin-bottom: 18px; }
+.admin-title-row h1 { margin-bottom: 0; }
+.admin-modules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.admin-card { padding: 19px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg,#141e2b,#101722); }
+.admin-card h2 { margin: 6px 0 14px; font: 600 18px "Outfit",sans-serif; }
+.chain-banner { padding: 10px 12px; border: 1px solid #335249; border-radius: 8px; background: #14251f; color: var(--mint); font-size: 11px; line-height: 1.5; }
+.admin-note { margin: -4px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.merchant-config { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; margin: 15px 0 0; }
+.merchant-config dt { color: var(--muted); font-size: 11px; }
+.merchant-config dd { margin: 0; color: var(--soft); font-size: 11px; }
+.admin-section { margin-top: 15px; }
+.admin-list { display: grid; gap: 8px; }
+.admin-row { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid #263345; border-radius: 8px; background: #0d141e; }
+.admin-row-main { display: grid; flex: 1; gap: 5px; min-width: 0; }
+.admin-row-main b { overflow-wrap: anywhere; font-size: 11px; }
+.admin-row-main small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.admin-row-meta { color: var(--soft); font-size: 10px; white-space: nowrap; }
+.admin-row-actions { display: flex; gap: 6px; }
+.admin-row-actions .button { min-height: 30px; padding: 0 9px; font-size: 9px; }
+.admin-password-form,.admin-payout-form { display: flex; flex: 1 1 100%; gap: 7px; }
+.admin-password-form input,.admin-payout-form input { flex: 1; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid #293748; border-radius: 7px; outline: none; background: #0c131d; color: var(--text); font-size: 10px; }
+.admin-password-form input:focus,.admin-payout-form input:focus { border-color: var(--mint); }
+.admin-password-form .button,.admin-payout-form .button { min-height: 34px; padding: 0 10px; font-size: 9px; }
+.admin-title-row > div:last-child { display: flex; gap: 8px; }
+.admin-empty { padding: 18px 4px; color: var(--muted); font-size: 11px; }
+@media (max-width: 700px) {
+  .admin-modules { grid-template-columns: 1fr; }
+  .admin-row { flex-wrap: wrap; }
+  .admin-row-actions { width: 100%; }
+}

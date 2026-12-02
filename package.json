@@ -1,0 +1,13 @@
+{
+  "name": "lumi-club-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lumi Club virtual coin casino with optional NOWPayments integration",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

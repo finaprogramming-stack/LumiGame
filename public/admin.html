@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090c14">
+    <title>Lumi Club — управление платежами</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/admin.css">
+  </head>
+  <body class="admin-body">
+    <main class="admin-shell">
+      <header class="admin-header">
+        <a class="brand" href="/#/lobby"><span class="brand-icon">L</span><span class="brand-word">LUMI<span>CLUB</span></span></a>
+        <div><span class="admin-mode">NOWPAYMENTS · PAYMENTS & PAYOUTS</span><button class="button button-quiet hidden" id="admin-logout" type="button">Выйти</button></div>
+      </header>
+      <section class="admin-login" id="admin-login">
+        <div class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</div>
+        <h1>Панель администратора</h1>
+        <p>Войди с паролем из переменной окружения <code>ADMIN_PASSWORD</code>.</p>
+        <form id="admin-login-form">
+          <label for="admin-password">Пароль администратора</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required>
+          <button class="button button-primary" type="submit">Войти</button>
+        </form>
+        <p class="admin-error" id="admin-error" aria-live="polite"></p>
+      </section>
+      <section class="admin-dashboard hidden" id="admin-dashboard">
+        <div class="admin-title-row"><div><div class="eyebrow">NOWPAYMENTS · MERCHANT</div><h1>Платежи и выплаты</h1></div><div><button class="button button-quiet" id="admin-scan" type="button">Проверить TRON</button><button class="button button-quiet" id="admin-refresh" type="button">Обновить</button></div></div>
+        <div class="admin-modules">
+          <section class="admin-card">
+            <div class="eyebrow">MERCHANT CONFIG</div><h2>Интеграция NOWPayments</h2>
+            <p class="chain-banner" id="chain-status">Проверка конфигурации...</p>
+            <dl class="merchant-config" id="merchant-config"></dl>
+          </section>
+          <section class="admin-card">
+            <div class="eyebrow">АККАУНТЫ</div><h2>Сброс пароля</h2>
+            <p class="admin-note">Для старых аккаунтов без пароля задай новый вручную.</p>
+            <div class="admin-list" id="admin-accounts"></div>
+          </section>
+        </div>
+        <section class="admin-card admin-section">
+          <div class="eyebrow">ADMIN-APPROVED PAYOUTS</div><h2>Очередь вывода</h2>
+          <p class="admin-note">Проверь сумму и адрес. Нажатие «Передать в NOWPayments» создаёт реальную выплату; при запросе введи код 2FA и обнови статус. Если ответ потерялся, сверяй заявку в кабинете и привяжи найденную выплату либо верни резерв после подтверждения, что выплаты нет.</p>
+          <div class="admin-list" id="admin-withdrawals"></div>
+        </section>
+        <section class="admin-card admin-section">
+          <div class="eyebrow">IPN · INVOICES</div><h2>Пополнения</h2>
+          <div class="admin-list" id="admin-deposits"></div>
+        </section>
+        <section class="admin-card admin-section">
+          <div class="eyebrow">LEGACY TRON · MANUAL REVIEW</div><h2>Старые переводы TRON</h2>
+          <div class="admin-list" id="admin-reviews"></div>
+        </section>
+        <p class="admin-error" id="dashboard-error" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="/admin.js"></script>
+  </body>
+</html>
