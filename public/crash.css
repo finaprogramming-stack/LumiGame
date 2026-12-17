@@ -1,0 +1,390 @@
+/* ===== Crash canvas flight (new redesign) ===== */
+.cf-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  --cf-accent: #6fe9ff;
+  --cf-accent-soft: rgba(111, 233, 255, 0.5);
+}
+
+.cf-hud {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.cf-hud-main {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.cf-hud-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9aa6c8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.cf-hud-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cf-accent);
+  box-shadow: 0 0 12px var(--cf-accent-soft);
+}
+
+.cf-stage.is-flying .cf-hud-label i {
+  animation: cf-pulse 1s ease-in-out infinite alternate;
+}
+
+#flight-multiplier {
+  color: #eafcff;
+  font: 800 clamp(34px, 5.4vw, 52px) var(--font-body), system-ui, sans-serif;
+  letter-spacing: -1.5px;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 26px var(--cf-accent-soft), 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+.cf-stage.is-crashed #flight-multiplier {
+  color: #ffc2ca;
+  text-shadow: 0 0 26px rgba(255, 93, 115, 0.6);
+}
+
+.cf-stage.is-cashed #flight-multiplier {
+  color: #c8ffe8;
+  text-shadow: 0 0 26px rgba(94, 242, 176, 0.6);
+}
+
+.cf-hud-side {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.cf-stat {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 66px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: rgba(20, 24, 52, 0.55);
+}
+
+.cf-stat span {
+  color: #8b93b5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.cf-stat b {
+  color: #dfe8ff;
+  font: 700 13px var(--font-body), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-stat-target b {
+  color: #ffd18c;
+}
+
+.cf-view {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(280px, 37vh, 400px);
+  min-height: 250px;
+  overflow: hidden;
+  border: 1px solid #3b2f57;
+  border-radius: 18px;
+  background: #0b0e24;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 18px 40px rgba(6, 5, 20, 0.45);
+}
+
+.cf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cf-route {
+  position: absolute;
+  z-index: 3;
+  top: 13px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #e6e2f5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-shadow: 0 1px 6px rgba(4, 4, 14, 0.85);
+  pointer-events: none;
+}
+
+.cf-route span {
+  color: #b3aacb;
+}
+
+.cf-route b {
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(16, 14, 34, 0.6);
+  color: var(--cf-accent);
+  font-size: 10px;
+  letter-spacing: 1px;
+  transition: color 0.2s ease;
+}
+
+.cf-stage.is-crashed .cf-route b {
+  color: #ff8d9c;
+  border-color: rgba(255, 93, 115, 0.4);
+}
+
+.cf-stage.is-cashed .cf-route b {
+  color: #7cf6c0;
+  border-color: rgba(94, 242, 176, 0.4);
+}
+
+.cf-scan {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  border-radius: inherit;
+}
+
+.cf-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-top: 9px;
+  color: #a6a1bd;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+/* ---------- полоса таймера стола: окно ставок / пауза после краша ---------- */
+
+.cf-timer {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.cf-timer i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 207, 107, 0.15), #ffcf6b);
+  box-shadow: 0 0 12px rgba(255, 207, 107, 0.55);
+  transition: width 0.18s linear;
+}
+
+.cf-stage.is-flying .cf-timer i {
+  background: linear-gradient(90deg, rgba(111, 233, 255, 0.18), #6fe9ff);
+  box-shadow: 0 0 12px rgba(111, 233, 255, 0.5);
+}
+
+.cf-stage.is-crashed .cf-timer i {
+  background: linear-gradient(90deg, rgba(255, 93, 115, 0.18), #ff5d73);
+  box-shadow: 0 0 12px rgba(255, 93, 115, 0.5);
+}
+
+.cf-status::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #8a83a5;
+  content: "";
+}
+
+.cf-stage.is-flying .cf-status {
+  color: #c7e9f5;
+}
+
+.cf-stage.is-flying .cf-status::before {
+  background: var(--cf-accent);
+  box-shadow: 0 0 10px var(--cf-accent-soft);
+  animation: cf-pulse 1s ease-in-out infinite alternate;
+}
+
+.cf-stage.is-crashed .cf-status {
+  color: #ff9aa6;
+}
+
+.cf-stage.is-crashed .cf-status::before {
+  background: #ff5d73;
+  box-shadow: 0 0 12px rgba(255, 93, 115, 0.6);
+}
+
+.cf-stage.is-cashed .cf-status {
+  color: #86ecc2;
+}
+
+.cf-stage.is-cashed .cf-status::before {
+  background: #5ef2b0;
+  box-shadow: 0 0 12px rgba(94, 242, 176, 0.6);
+}
+
+/* ---------- онлайн-раунд: окно ставок и история ---------- */
+
+.cf-stage.is-betting .cf-hud-label i {
+  background: #ffcf6b;
+  box-shadow: 0 0 12px rgba(255, 207, 107, 0.6);
+  animation: none;
+}
+.cf-stage.is-betting .cf-route b {
+  border-color: rgba(255, 207, 107, 0.36);
+  color: #ffd88f;
+}
+.cf-stage.is-betting .cf-status { color: #d7c9a6; }
+.cf-stage.is-betting .cf-status::before {
+  background: #ffcf6b;
+  box-shadow: 0 0 10px rgba(255, 207, 107, 0.6);
+}
+
+/* Лента коэффициентов больше не обрезается на 12 чипах: она
+   растёт от раунда к раунду и листается вбок. Полоса прокрутки
+   тонкая, но видимая — иначе ленту нечем «зацепить» мышью. */
+.cf-history {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 4px 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: rgba(201, 168, 106, 0.42) rgba(244, 238, 227, 0.06);
+  scrollbar-width: thin;
+}
+.cf-history::-webkit-scrollbar { height: 4px; }
+.cf-history::-webkit-scrollbar-track { border-radius: 2px; background: rgba(244, 238, 227, 0.06); }
+.cf-history::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: rgba(201, 168, 106, 0.42);
+}
+.cf-history::-webkit-scrollbar-thumb:hover { background: rgba(201, 168, 106, 0.66); }
+
+/* play.css прижимает ленту к низу (padding 1px) — здесь нужен запас
+   под полосу прокрутки, иначе нижний край чипов срезается. */
+#game-view[data-game="crash"] .cf-stage .cf-history {
+  min-height: 32px;
+  padding: 0 4px 4px;
+}
+.cf-history-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 56px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 1px solid rgba(111, 233, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(20, 28, 56, 0.7);
+  color: #bfe9f7;
+  font: 700 10.5px var(--font-body), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+.cf-history-chip.is-low {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(18, 20, 40, 0.6);
+  color: #8d92b5;
+}
+.cf-history-chip.is-hot {
+  border-color: rgba(255, 207, 107, 0.5);
+  background: rgba(255, 207, 107, 0.14);
+  box-shadow: 0 0 14px rgba(255, 207, 107, 0.18);
+  color: #ffe6a8;
+}
+.cf-history-empty {
+  color: #7f86a8;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+}
+
+@keyframes cf-pulse {
+  to {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+}
+
+@media (max-width: 640px) {
+  .cf-view {
+    height: 250px;
+    min-height: 230px;
+  }
+  #flight-multiplier {
+    font-size: clamp(30px, 9vw, 42px);
+  }
+  .cf-stat {
+    min-width: 58px;
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .cf-view {
+    height: 214px;
+    min-height: 200px;
+  }
+  .cf-hud {
+    gap: 8px;
+  }
+  .cf-hud-main {
+    min-width: 0;
+  }
+  .cf-hud-side {
+    gap: 4px;
+  }
+  .cf-stat {
+    min-width: 46px;
+    padding: 5px 6px;
+  }
+  .cf-stat span {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  .cf-stat b {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-stage.is-flying .cf-status::before,
+  .cf-stage.is-flying .cf-hud-label i {
+    animation: none;
+  }
+}

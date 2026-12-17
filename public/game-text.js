@@ -1,0 +1,226 @@
+/* =========================================================
+   Тексты двенадцати столов Lumi на русском и английском.
+   Подключается до app.js: app читает window.GameText.
+   ========================================================= */
+window.GameText = {
+  crash: {
+    ru: {
+      title: "Crash",
+      category: "ИГРА НА КОЭФФИЦИЕНТ",
+      description: "Следи за полётом и забирай выигрыш до того, как самолёт исчезнет.",
+      rules: "Стол Crash работает непрерывно по часам сервера: окно приёма 7 секунд, затем общий полёт, затем короткая пауза и новый раунд. Множитель растёт, пока самолёт летит; нажми «Забрать» до краша — выплата равна ставке × текущий множитель. Ставку можно сделать и во время чужого полёта: она встанет в следующий раунд и стартует сама, а до старта её можно отменить. Авто-кэшаут необязателен: от 1,10× до 49,90×. Максимум ограничен 50×, чтобы цель не совпадала с моментом краша.",
+      action: "Запустить полёт",
+      optionLabel: "АВТО-КЭШАУТ · НЕОБЯЗАТЕЛЬНО",
+    },
+    en: {
+      title: "Crash",
+      category: "MULTIPLIER TABLE",
+      description: "Watch the flight and cash out before the plane disappears.",
+      rules: "The Crash table runs continuously on the server clock: a 7-second betting window, then the shared flight, then a short pause and a new round. The multiplier grows while the plane flies; press «Cash out» before the crash — the payout equals stake × current multiplier. You may also bet during someone else's flight: the bet joins the next round and starts by itself, and you can cancel it before the start. Auto cash-out is optional: from 1.10× to 49.90×. The maximum is capped at 50× so the target never lands exactly on the crash moment.",
+      action: "Launch the flight",
+      optionLabel: "AUTO CASH-OUT · OPTIONAL",
+    },
+  },
+  slots: {
+    ru: {
+      title: "Слоты «Семёрка»",
+      category: "СЛОТ-МАШИНА",
+      description: "Три барабана — одна удачная комбинация.",
+      rules: "Три независимых барабана: три одинаковых обычных символа платят 15×, алмазы — 22×, семёрки — 37×; пара возвращает ставку.",
+      action: "Крутить барабаны",
+    },
+    en: {
+      title: "Slots «Seven»",
+      category: "SLOT MACHINE",
+      description: "Three reels — one lucky combination.",
+      rules: "Three independent reels: three identical regular symbols pay 15×, diamonds pay 22×, sevens pay 37×; a pair returns the stake.",
+      action: "Spin the reels",
+    },
+  },
+  roulette: {
+    ru: {
+      title: "Рулетка",
+      category: "КЛАССИКА КАЗИНО",
+      description: "Выбери цвет или чётность и следи за шариком.",
+      rules: "Европейское колесо: числа 0–36. Выигрывает ставка на цвет или чётность выпавшего числа; 0 — зелёный и не считается чётным или нечётным.",
+      action: "Крутить рулетку",
+      optionLabel: "СТАВКА НА",
+      options: [["red", "Красное"], ["black", "Чёрное"], ["even", "Чёт"], ["odd", "Нечёт"]],
+    },
+    en: {
+      title: "Roulette",
+      category: "CASINO CLASSIC",
+      description: "Pick a colour or parity and follow the ball.",
+      rules: "European wheel: numbers 0–36. A bet on colour or parity of the drawn number wins; 0 is green and counts as neither even nor odd.",
+      action: "Spin the wheel",
+      optionLabel: "BET ON",
+      options: [["red", "Red"], ["black", "Black"], ["even", "Even"], ["odd", "Odd"]],
+    },
+  },
+  blackjack: {
+    ru: {
+      title: "Блэкджек",
+      category: "КАРТОЧНЫЙ СТОЛ",
+      description: "Решай сам: взять карту или остановиться.",
+      rules: "Цель — приблизиться к 21, не перебрав. 2–10 стоят по номиналу, валет/дама/король — 10, туз — 1 или 11. Дилер берёт до 17 и останавливается на 17. Натуральный блэкджек платит 3:2; равенство возвращает ставку. Шесть колод перемешиваются перед каждой раздачей.",
+      action: "Раздать карты",
+    },
+    en: {
+      title: "Blackjack",
+      category: "CARD TABLE",
+      description: "You decide: take a card or stand.",
+      rules: "The goal is to get close to 21 without busting. 2–10 count at face value, jack/queen/king count 10, an ace is 1 or 11. The dealer draws to 17 and stands on 17. A natural blackjack pays 3:2; a tie returns the stake. Six decks are shuffled before every deal.",
+      action: "Deal the cards",
+    },
+  },
+  plinko: {
+    ru: {
+      title: "Плинко",
+      category: "ПАДАЮЩИЙ ШАР",
+      description: "Настрой высоту доски и отправь шар по случайным отскокам.",
+      rules: "Каждый шаг выбирается сервером независимо: шар смещается влево или вправо. Число рядов меняет количество корзин и таблицу выплат.",
+      action: "Запустить шарик",
+      optionLabel: "ВЫСОТА ДОСКИ",
+    },
+    en: {
+      title: "Plinko",
+      category: "FALLING BALL",
+      description: "Set the board height and send the ball through random bounces.",
+      rules: "Every step is chosen by the server independently: the ball shifts left or right. The number of rows changes the number of buckets and the payout table.",
+      action: "Drop the ball",
+      optionLabel: "BOARD HEIGHT",
+    },
+  },
+  limbo: {
+    ru: {
+      title: "Лимбо",
+      category: "ПОЙМАЙ ПОРОГ",
+      description: "Задай цель. Случайный результат должен оказаться выше неё.",
+      rules: "Выбери целевой множитель и запусти раунд. Если результат не ниже цели — выплата равна ставке × выбранной цели; если ниже — ставка проиграна.",
+      action: "Проверить удачу",
+      optionLabel: "ЦЕЛЕВОЙ КОЭФФИЦИЕНТ",
+    },
+    en: {
+      title: "Limbo",
+      category: "HIT THE THRESHOLD",
+      description: "Set a target. The random result has to land above it.",
+      rules: "Pick a target multiplier and start the round. If the result is not lower than the target, the payout equals stake × chosen target; if it is lower, the stake is lost.",
+      action: "Test your luck",
+      optionLabel: "TARGET MULTIPLIER",
+    },
+  },
+  hilo: {
+    ru: {
+      title: "Выше / ниже",
+      category: "УГАДАЙ КАРТУ",
+      description: "Как думаешь, следующая карта будет выше или ниже?",
+      rules: "Сравни текущую карту со следующей. Ранг идёт от туза (низший) через 2–10, валета и даму до короля (высший). Угадай направление; одинаковая карта возвращает ставку.",
+      action: "Открыть карту",
+      optionLabel: "ТВОЙ ПРОГНОЗ",
+      options: [["higher", "↑ Выше"], ["lower", "↓ Ниже"]],
+    },
+    en: {
+      title: "Hi-Lo",
+      category: "GUESS THE CARD",
+      description: "Do you think the next card will be higher or lower?",
+      rules: "Compare the current card with the next one. Ranks run from ace (lowest) through 2–10, jack and queen up to king (highest). Guess the direction; an equal card returns the stake.",
+      action: "Turn the card",
+      optionLabel: "YOUR GUESS",
+      options: [["higher", "↑ Higher"], ["lower", "↓ Lower"]],
+    },
+  },
+  keno: {
+    ru: {
+      title: "Кено",
+      category: "БЫСТРЫЙ РОЗЫГРЫШ",
+      description: "Настрой размер поля, отметь числа и сравни их с розыгрышем.",
+      rules: "Выбери от 1 до 5 чисел на поле от 12 до 24. Розыгрыш открывает 5 разных чисел. Коэффициенты рассчитаны по гипергеометрическому распределению.",
+      action: "Разыграть числа",
+      optionLabel: "ПАРАМЕТРЫ ПОЛЯ",
+    },
+    en: {
+      title: "Keno",
+      category: "QUICK DRAW",
+      description: "Set the field size, mark numbers and compare them with the draw.",
+      rules: "Pick 1 to 5 numbers on a field of 12 to 24. The draw reveals 5 different numbers. Multipliers follow a hypergeometric distribution.",
+      action: "Draw the numbers",
+      optionLabel: "FIELD SETTINGS",
+    },
+  },
+  dice: {
+    ru: {
+      title: "Кости",
+      category: "БОЛЬШЕ ИЛИ МЕНЬШЕ",
+      description: "Предскажи, окажется сумма трёх кубиков выше или ниже десяти.",
+      rules: "Сумма 11–18 выигрывает «Больше 10» с выплатой 1,98×; сумма 3–9 выигрывает «Меньше 10» с выплатой 2,64×. Ровно 10 проигрывает обе ставки.",
+      action: "Бросить кости",
+      optionLabel: "ТВОЙ ПРОГНОЗ",
+      options: [["over", "Больше 10 · 1,98×"], ["under", "Меньше 10 · 2,64×"]],
+    },
+    en: {
+      title: "Dice",
+      category: "OVER OR UNDER",
+      description: "Predict whether the sum of three dice lands above or below ten.",
+      rules: "A sum of 11–18 wins «Over 10» paying 1.98×; a sum of 3–9 wins «Under 10» paying 2.64×. Exactly 10 loses both bets.",
+      action: "Roll the dice",
+      optionLabel: "YOUR GUESS",
+      options: [["over", "Over 10 · 1.98×"], ["under", "Under 10 · 2.64×"]],
+    },
+  },
+  coinflip: {
+    ru: {
+      title: "Монетка",
+      category: "ОРЁЛ ИЛИ РЕШКА",
+      description: "Выбери сторону и смотри, как монета летит к результату.",
+      rules: "Выбери орла или решку. Совпавшая сторона даёт выплату 1,98× ставки.",
+      action: "Подбросить монету",
+      optionLabel: "ВЫБЕРИ СТОРОНУ",
+      options: [["heads", "Орёл"], ["tails", "Решка"]],
+    },
+    en: {
+      title: "Coin flip",
+      category: "HEADS OR TAILS",
+      description: "Pick a side and watch the coin travel to the result.",
+      rules: "Choose heads or tails. The matching side pays 1.98× the stake.",
+      action: "Toss the coin",
+      optionLabel: "PICK A SIDE",
+      options: [["heads", "Heads"], ["tails", "Tails"]],
+    },
+  },
+  mines: {
+    ru: {
+      title: "Мины",
+      category: "СТРАТЕГИЯ НА ПОЛЕ",
+      description: "Открывай клетки вручную, увеличивай множитель и забирай выплату до мины.",
+      rules: "Выбери от 1 до 24 мин на поле 5×5. Лестница показывает выплату за каждый безопасный ход, а лента — ставки и результаты других игроков. Мина завершает раунд без выплаты. После безопасного хода можешь продолжить или забрать показанную сумму.",
+      action: "Начать раунд",
+      optionLabel: "КОЛИЧЕСТВО МИН",
+    },
+    en: {
+      title: "Mines",
+      category: "FIELD STRATEGY",
+      description: "Open cells by hand, grow the multiplier and cash out before a mine.",
+      rules: "Choose from 1 to 24 mines on a 5×5 field. The ladder shows the payout for every safe step, while the feed shows stakes and results of other players. A mine ends the round with no payout. After a safe step you can continue or take the amount shown.",
+      action: "Start the round",
+      optionLabel: "NUMBER OF MINES",
+    },
+  },
+  tower: {
+    ru: {
+      title: "Башня",
+      category: "РИСК И ВЫСОТА",
+      description: "Выбирай плитку на каждом этаже и забирай выплату, когда захочешь.",
+      rules: "На каждом этаже самостоятельно выбери одну из двух плиток. Безопасная плитка открывает следующий этаж и увеличивает множитель; ловушка завершает раунд. После любого безопасного выбора можешь остановиться и забрать выплату. Всего 8 этажей.",
+      action: "Начать подъём",
+    },
+    en: {
+      title: "Tower",
+      category: "RISK AND HEIGHT",
+      description: "Pick a tile on every floor and take the payout whenever you want.",
+      rules: "On every floor choose one of two tiles yourself. A safe tile opens the next floor and raises the multiplier; a trap ends the round. After any safe pick you may stop and take the payout. Eight floors in total.",
+      action: "Start the climb",
+    },
+  },
+};
+
+

@@ -1,0 +1,412 @@
+/* =========================================================
+   LUMI CLUB · «Живой зал»
+   Фоновый слой лобби: стена с арками и неоновыми лучами,
+   лампы, дальние столы в глубине и уезжающий в перспективу пол.
+   Слой декоративный: pointer-events выключены, вся интерактивность
+   остаётся у орбиты. Акцент сцены повторяет цвет выбранного стола,
+   второй бирюзовый акцент держит глубину — фон не сливается в один тон.
+   Подключается после orbit.css, перед play.css.
+   ========================================================= */
+
+.lobby-view {
+  --hall-accent: 176, 115, 255;
+  --hall-accent-alt: 45, 240, 210;
+}
+
+.hall-scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* ---------- заголовок зала: прижат к верхнему левому углу ---------- */
+
+.lobby-view .stage-copy {
+  align-self: start;
+  justify-self: start;
+  margin: calc(-1 * clamp(6px, 1.1vw, 16px)) 0 0 calc(-1 * clamp(2px, 0.6vw, 10px));
+}
+.lobby-view .stage-copy > p:first-of-type { max-width: 38ch; }
+
+/* ---------- комната: стена, арки, лампы, глубина ---------- */
+
+.hall-room {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hall-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 74% 52% at 50% 2%, rgba(var(--hall-accent), 0.18), transparent 66%),
+    radial-gradient(ellipse 110% 74% at 50% 116%, rgba(var(--hall-accent-alt), 0.12), transparent 62%),
+    linear-gradient(180deg, #150c2b 0%, #0d0722 40%, #080415 70%, #04020c 100%);
+}
+.hall-wall::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 74px);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92), transparent 64%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92), transparent 64%);
+  content: "";
+}
+.hall-wall::after {
+  position: absolute;
+  inset: -18% -8% auto -8%;
+  height: 92%;
+  background:
+    linear-gradient(101deg, transparent 14%, rgba(var(--hall-accent), 0.13) 25%, transparent 37%),
+    linear-gradient(96deg, transparent 56%, rgba(var(--hall-accent-alt), 0.1) 66%, transparent 78%);
+  content: "";
+  filter: blur(16px);
+  animation: hall-wall-drift 22s ease-in-out infinite alternate;
+}
+
+.hall-arch {
+  position: absolute;
+  bottom: 37%;
+  border: 1px solid rgba(var(--hall-accent), 0.34);
+  border-bottom: 0;
+  border-radius: 46% 46% 0 0 / 60% 60% 0 0;
+  background: linear-gradient(180deg, rgba(var(--hall-accent), 0.1), transparent 60%);
+  box-shadow:
+    inset 0 0 26px rgba(var(--hall-accent), 0.09),
+    0 0 22px rgba(var(--hall-accent), 0.06);
+  animation: hall-arch-breathe 12s ease-in-out infinite;
+}
+.hall-arch-a {
+  left: 5%;
+  width: clamp(120px, 12vw, 190px);
+  height: 40%;
+  opacity: 0.42;
+  animation-delay: -2s;
+}
+.hall-arch-b {
+  left: 31%;
+  width: clamp(150px, 16vw, 250px);
+  height: 52%;
+  opacity: 0.5;
+}
+.hall-arch-c {
+  left: 66%;
+  width: clamp(130px, 13vw, 205px);
+  height: 44%;
+  opacity: 0.36;
+  animation-delay: -5.5s;
+}
+
+.hall-beam {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 58%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(var(--hall-accent), 0.5), rgba(var(--hall-accent), 0.08) 62%, transparent 88%);
+  box-shadow: 0 0 14px rgba(var(--hall-accent), 0.26);
+  opacity: 0.5;
+}
+.hall-beam-a { left: 23%; }
+.hall-beam-b {
+  left: 79%;
+  background: linear-gradient(180deg, rgba(var(--hall-accent-alt), 0.44), rgba(var(--hall-accent-alt), 0.07) 62%, transparent 88%);
+  box-shadow: 0 0 14px rgba(var(--hall-accent-alt), 0.22);
+}
+.hall-beam-c {
+  left: 41%;
+  height: 44%;
+  opacity: 0.34;
+}
+.hall-beam-d {
+  left: 91%;
+  height: 38%;
+  opacity: 0.3;
+  background: linear-gradient(180deg, rgba(var(--hall-accent-alt), 0.34), transparent 84%);
+}
+
+.hall-lamp {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: clamp(10px, 1.1vw, 16px);
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(var(--hall-accent), 0.4));
+  box-shadow: 0 0 12px rgba(var(--hall-accent), 0.85);
+}
+.hall-lamp::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: clamp(110px, 14vw, 250px);
+  height: clamp(180px, 30vw, 430px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(var(--hall-accent), 0.05) 36%, transparent 76%);
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  content: "";
+  filter: blur(9px);
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  animation: hall-lamp-sway 13s ease-in-out infinite;
+}
+.hall-lamp-a { left: 17%; }
+.hall-lamp-b { left: 47%; }
+.hall-lamp-c { left: 75%; }
+.hall-lamp-a::after { animation-delay: -1.5s; }
+.hall-lamp-b::after { animation-delay: -5s; }
+.hall-lamp-c::after { animation-delay: -9s; }
+
+.hall-board {
+  position: absolute;
+  height: clamp(16px, 1.9vw, 26px);
+  border: 1px solid rgba(var(--hall-accent), 0.16);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(var(--hall-accent), 0.55) 0 2px, transparent 2px 13px),
+    linear-gradient(180deg, rgba(10, 6, 22, 0.8), rgba(10, 6, 22, 0.3));
+  box-shadow: 0 0 18px rgba(var(--hall-accent), 0.1);
+  opacity: 0.4;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  animation: hall-board-run 16s linear infinite;
+}
+.hall-board-a { top: 6%; left: 3.5%; width: clamp(110px, 16vw, 250px); }
+.hall-board-b {
+  top: 10.5%;
+  left: 24%;
+  width: clamp(80px, 10vw, 156px);
+  opacity: 0.3;
+  animation-delay: -7s;
+}
+@keyframes hall-board-run {
+  to { background-position: 260px 0, 0 0; }
+}
+
+.hall-far-table {
+  position: absolute;
+  width: clamp(64px, 7vw, 112px);
+  aspect-ratio: 2.4 / 1;
+  border: 1px solid rgba(var(--hall-accent), 0.24);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, rgba(var(--hall-accent), 0.26), rgba(6, 4, 16, 0.92) 72%);
+  box-shadow:
+    0 14px 22px -10px rgba(0, 0, 0, 0.92),
+    inset 0 0 16px rgba(var(--hall-accent), 0.16);
+  filter: blur(0.7px);
+  opacity: 0.6;
+  animation: hall-far-glow 9s ease-in-out infinite;
+}
+.hall-far-a { bottom: 23%; left: 6%; animation-delay: -1s; }
+.hall-far-b {
+  bottom: 28%;
+  left: 52%;
+  width: clamp(52px, 5.4vw, 86px);
+  opacity: 0.46;
+  animation-delay: -4s;
+}
+.hall-far-c { bottom: 21%; left: 85%; animation-delay: -6.5s; }
+
+.hall-horizon {
+  position: absolute;
+  right: 0;
+  bottom: 37%;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(var(--hall-accent), 0.5) 22%,
+    rgba(var(--hall-accent-alt), 0.44) 52%,
+    rgba(var(--hall-accent), 0.42) 78%,
+    transparent
+  );
+  box-shadow: 0 0 22px rgba(var(--hall-accent), 0.5);
+  animation: hall-horizon 8s ease-in-out infinite;
+}
+.hall-horizon::after {
+  position: absolute;
+  top: -14px;
+  right: 0;
+  left: 0;
+  height: 28px;
+  background: linear-gradient(180deg, transparent, rgba(var(--hall-accent), 0.12), transparent);
+  content: "";
+  filter: blur(6px);
+}
+
+@keyframes hall-wall-drift {
+  to { transform: translateX(2.2%); }
+}
+@keyframes hall-arch-breathe {
+  50% { opacity: 0.32; }
+}
+@keyframes hall-lamp-sway {
+  50% { transform: translateX(-50%) rotate(1.6deg); }
+}
+@keyframes hall-far-glow {
+  50% { opacity: 0.34; }
+}
+@keyframes hall-horizon {
+  50% { opacity: 0.55; }
+}
+
+/* ---------- дымка и цвет зала ---------- */
+
+.hall-haze {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 40% at 26% 94%, rgba(var(--hall-accent), 0.26), transparent 62%),
+    radial-gradient(ellipse 38% 34% at 68% 3%, rgba(176, 115, 255, 0.2), transparent 64%),
+    radial-gradient(ellipse 64% 26% at 50% 102%, rgba(var(--hall-accent-alt), 0.13), transparent 72%);
+  transition: background 0.6s var(--ease-out);
+}
+
+/* ---------- пол в перспективе ---------- */
+
+.hall-floor {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0 0;
+  height: 42%;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, #000 58%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 58%);
+}
+.hall-floor i {
+  position: absolute;
+  right: -30%;
+  bottom: -34%;
+  left: -30%;
+  height: 150%;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(var(--hall-accent), 0.16) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(var(--hall-accent), 0.1) 0 1px, transparent 1px 46px);
+  transform: rotateX(74deg);
+  transform-origin: 50% 100%;
+  animation: hall-floor-drift 9s linear infinite;
+}
+.hall-floor b {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  width: clamp(300px, 42vw, 660px);
+  aspect-ratio: 2.4 / 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 42%, rgba(var(--hall-accent), 0.26), rgba(var(--hall-accent), 0.05) 54%, transparent 72%);
+  filter: blur(16px);
+  transform: translateX(-50%);
+  animation: hall-pool 9s ease-in-out infinite;
+}
+.hall-floor u {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 24.7%, rgba(var(--hall-accent), 0.14) 25%, transparent 25.3%),
+    linear-gradient(90deg, transparent 74.7%, rgba(var(--hall-accent-alt), 0.13) 75%, transparent 75.3%);
+  opacity: 0.8;
+}
+@keyframes hall-floor-drift {
+  to { background-position: 0 46px, 0 46px; }
+}
+@keyframes hall-pool {
+  50% { opacity: 0.6; }
+}
+
+/* ---------- виньетка поверх сцены ---------- */
+
+.hall-vignette {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  background: radial-gradient(ellipse 82% 76% at 50% 44%, transparent 44%, rgba(2, 1, 6, 0.55) 100%);
+}
+
+/* ---------- пылинки в луче ---------- */
+
+.hall-dust { position: absolute; inset: 0; }
+.hall-dust i {
+  position: absolute;
+  bottom: -3%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(var(--hall-accent), 0.85);
+  box-shadow: 0 0 9px rgba(var(--hall-accent), 0.75);
+  animation: hall-dust-rise linear infinite;
+}
+.hall-dust i:nth-child(1) { left: 9%; animation-duration: 13s; animation-delay: 0s; }
+.hall-dust i:nth-child(2) { left: 21%; animation-duration: 17s; animation-delay: 1.6s; }
+.hall-dust i:nth-child(3) { left: 34%; animation-duration: 11s; animation-delay: 3.1s; }
+.hall-dust i:nth-child(4) { left: 47%; animation-duration: 19s; animation-delay: 0.7s; }
+.hall-dust i:nth-child(5) { left: 58%; animation-duration: 14s; animation-delay: 4.4s; }
+.hall-dust i:nth-child(6) { left: 71%; animation-duration: 16s; animation-delay: 2.2s; }
+.hall-dust i:nth-child(7) { left: 83%; animation-duration: 12s; animation-delay: 5.1s; }
+.hall-dust i:nth-child(8) { left: 94%; animation-duration: 18s; animation-delay: 3.7s; }
+.hall-dust i:nth-child(9) {
+  left: 64%;
+  animation-duration: 15s;
+  animation-delay: 6.2s;
+  background: rgba(var(--hall-accent-alt), 0.8);
+  box-shadow: 0 0 9px rgba(var(--hall-accent-alt), 0.7);
+}
+.hall-dust i:nth-child(10) {
+  left: 38%;
+  animation-duration: 20s;
+  animation-delay: 8.4s;
+  background: rgba(var(--hall-accent-alt), 0.75);
+  box-shadow: 0 0 9px rgba(var(--hall-accent-alt), 0.65);
+}
+@keyframes hall-dust-rise {
+  0% { opacity: 0; transform: translateY(0) scale(0.7); }
+  14% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-430px) scale(1.25); }
+}
+
+/* ---------- курсор-рука на столах клуба ---------- */
+
+.orbit-node,
+.core-play,
+.orbit-arrow,
+.orbit-spin,
+.deck-all,
+.rail-all,
+.catalog-card { cursor: pointer; }
+.orbit-node:hover .node-name,
+.orbit-node:focus-visible .node-name {
+  color: #fff;
+  text-shadow: 0 0 10px rgba(var(--accent), 0.9);
+}
+
+/* ---------- адаптив ---------- */
+
+@media (max-width: 1180px) {
+  .lobby-view .stage-copy {
+    margin: 0;
+    justify-self: stretch;
+  }
+  .hall-board { display: none; }
+}
+
+@media (max-width: 1000px) {
+  .hall-far-table { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-floor i,
+  .hall-floor b,
+  .hall-wall::after,
+  .hall-arch,
+  .hall-lamp::after,
+  .hall-far-table,
+  .hall-horizon,
+  .hall-board,
+  .hall-dust i { animation: none; }
+}

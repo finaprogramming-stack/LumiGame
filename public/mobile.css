@@ -1,0 +1,1763 @@
+/* ══════════════════════════════════════════════════════════════════
+   LUMI ATELIER · MOBILE STRUCTURE
+   Единственный слой, который пересобирает каркас под телефон.
+   Подключается последним, поэтому работает поверх skin.css.
+   Логика: приложение = рамка высотой в экран (100dvh):
+     toprail (54) · scrollable main · dock (58 + safe-area)
+   Игровые столы не скроллят страницу вовсе: доска тянется,
+   панель ставки прижата над доком — всё видно без прокрутки.
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  :root {
+    --rail-h: 54px;
+    --dock-h: 58px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --page-pad: 12px;
+  }
+
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  body { overscroll-behavior-y: none; }
+
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink-900);
+  }
+
+  /* Тапаем без серых вспышек и двойных зумов */
+  a,
+  button,
+  input,
+  summary,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .app-shell {
+    display: flex;
+    height: 100dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Шапка: одна строка, только нужное ──────────────── */
+  .toprail {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    min-height: var(--rail-h);
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: calc(5px + var(--safe-t)) var(--page-pad) 5px;
+    background: rgba(16, 14, 12, 0.98);
+  }
+
+  .brand { flex: none; }
+  .brand-mark { width: 40px; height: 40px; font-size: 18px; }
+  .brand-word { display: none; }
+
+  /* Разделы переехали в док — в шапке не дублируем */
+  .rail-nav { display: none; }
+
+  .top-actions {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .balance-pill,
+  .bonus-pill {
+    height: 40px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .balance-pill small,
+  .bonus-pill small { display: none; }
+
+  #account-actions { gap: 6px; }
+  #account-actions .button { min-height: 40px; padding: 0 10px; font-size: 10px; }
+  #login-open { display: none; }
+
+  .profile { height: 40px; gap: 6px; padding: 0 8px 0 3px; }
+  .avatar { width: 30px; height: 30px; }
+  #profile-name { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logout-button { display: grid; width: 34px; height: 34px; place-items: center; font-size: 13px; }
+
+  .lang-switch button { min-width: 32px; height: 40px; padding: 0 5px; }
+
+  .support-button { width: 40px; height: 40px; justify-content: center; padding: 0; }
+  .support-label { display: none; }
+
+  .rail-all { width: 40px; height: 40px; flex: none; justify-content: center; padding: 0; }
+  .rail-all span:first-child { display: none; }
+
+  /* ── Прокручиваемая область ─────────────────────────── */
+  .main-shell {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 0;
+    padding-bottom: calc(var(--dock-h) + var(--safe-b) + 10px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .content {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px var(--page-pad) 18px;
+  }
+
+  .footer { display: none; }
+  .view { min-height: 0; }
+
+  /* ── Док: крупные тапы, safe-area ───────────────────── */
+  .dock {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: 0;
+    padding: 4px 6px calc(4px + var(--safe-b));
+    border: 0;
+    border-top: 1px solid var(--hair-strong);
+    border-radius: 0;
+    background: rgba(14, 12, 10, 0.99);
+  }
+
+  .dock-link {
+    min-height: 48px;
+    gap: 3px;
+    padding: 5px 4px;
+    border-radius: 2px;
+    font-size: 10px;
+  }
+
+  .dock-glyph { font-size: 16px; }
+  .dock-link small { font-size: 10px; letter-spacing: 0.1em; }
+
+  .mobile-scrim { z-index: 55; }
+
+  /* ── Индекс зала на телефоне ────────────────────────── */
+  .sidebar {
+    width: min(92vw, 340px);
+    padding: calc(14px + var(--safe-t)) 12px calc(18px + var(--safe-b));
+  }
+
+  .sheet-head h2 { font-size: 21px; }
+  .sheet-close { width: 40px; height: 40px; font-size: 17px; }
+
+  .catalog-filters { gap: 5px; padding: 10px 0; }
+  .catalog-filter { height: 36px; padding: 0 10px; font-size: 10px; }
+  .catalog-card { min-height: 52px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ЛОББИ НА ТЕЛЕФОНЕ
+   Герой сжимается до «шапки афиши», обложка стола становится
+   билетом во всю ширину, индекс — сеткой 2 × 6 коротких корешков.
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .lobby-view { display: flex; flex-direction: column; gap: 14px; }
+
+  .lobby-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .hero-copy { display: flex; flex-direction: column; gap: 8px; }
+  .hero-copy h1 {
+    margin: 0;
+    font-size: clamp(26px, 7.6vw, 34px);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+  }
+  .hero-copy p {
+    display: block;
+    overflow: visible;
+    max-width: 54ch;
+    font-size: var(--fs-text);
+    line-height: 1.6;
+  }
+
+  .hero-facts {
+    gap: 0;
+    margin-top: 2px;
+    border-top: 1px solid var(--hair);
+  }
+  .hero-facts li {
+    min-width: 0;
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 8px 8px 0 0;
+    border-right: 1px solid var(--hair);
+  }
+  .hero-facts li:last-child { border-right: 0; }
+  .hero-facts b { font-size: 15px; white-space: nowrap; }
+  .hero-facts span { font-size: 10px; letter-spacing: 0.1em; }
+
+  .hero-ledger {
+    display: flex;
+    align-self: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+  }
+  .ledger-head {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 10px;
+  }
+  .pulse-ticker { max-width: 100%; }
+  .pulse-ticker { min-height: 30px; }
+
+  /* ── Обложка стола = билет ─────────────────────────── */
+  .vitrine { display: flex; flex-direction: column; gap: 10px; }
+
+  .vitrine-cover {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow: hidden;
+    border: 1px solid var(--hair-strong);
+    border-radius: 3px;
+  }
+
+  .cover-topline { gap: 8px; }
+  .cover-badge { padding: 3px 7px; font-size: 10px; }
+  .cover-no { font-size: 22px; line-height: 1; }
+
+  .cover-art {
+    position: absolute;
+    top: 44px;
+    right: 6px;
+    padding: 0;
+    opacity: 0.14;
+    font-size: 84px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .cover-body { position: relative; z-index: 1; gap: 6px; padding: 0; }
+  .cover-cat { font-size: 10px; letter-spacing: 0.2em; }
+  .cover-title { margin: 0; font-size: clamp(26px, 7.4vw, 32px); }
+  .cover-desc {
+    display: block;
+    overflow: visible;
+    max-width: 46ch;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  .cover-stats {
+    display: flex;
+    gap: 18px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hair);
+  }
+  .cover-stats div { gap: 2px; }
+  .cover-stats dt { font-size: 10px; letter-spacing: 0.14em; }
+  .cover-stats dd { font-size: 14px; }
+
+  .cover-play {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 0 14px;
+    border-radius: 2px;
+  }
+
+  /* ── Индекс столов: 2 × 6 ──────────────────────────── */
+  .side-head { padding: 0 0 6px; font-size: 10px; }
+  .index-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
+    gap: 0;
+    overflow: visible;
+    border-top: 1px solid var(--hair);
+  }
+
+  .index-slip,
+  #orbit-wheel .index-slip,
+  #orbit-wheel .orbit-node {
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 8px;
+    border-right: 1px solid var(--hair);
+  }
+  .index-slip:nth-child(even) { border-right: 0; }
+  .slip-glyph { display: none; }
+  .slip-no { font-size: 10px; }
+  .slip-name { font-size: 12.5px; }
+  .slip-cat { font-size: 10px; letter-spacing: 0.08em; }
+  .slip-heat { display: none; }
+  #orbit-wheel .slip-go { width: 22px; height: 1px; }
+
+  .vitrine-rail { gap: 6px; padding-top: 10px; }
+  .rail-arrow { width: 46px; height: 44px; }
+  .rail-spin { height: 44px; font-size: 10px; }
+
+  /* ── Пульс клуба ───────────────────────────────────── */
+  .pulse-deck { border-radius: 3px; }
+  .deck-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+  .deck-title { margin-top: 4px; font-size: 16px; }
+  .deck-metrics { width: 100%; gap: 0; }
+  .metric {
+    flex: 1;
+    padding: 0 8px;
+    border-left: 1px solid var(--hair);
+  }
+  .metric:first-child { padding-left: 0; border-left: 0; }
+  .metric b { font-size: 13px; }
+  .metric small { font-size: 10px; letter-spacing: 0.1em; }
+
+  .pulse-item { gap: 8px; padding: 9px 12px; }
+  .pulse-item b { font-size: 11.5px; }
+  .pulse-item small { font-size: 10px; }
+
+  .deck-foot { padding: 10px 12px; }
+  .deck-note { font-size: 10px; line-height: 1.45; }
+  .deck-all { display: none; }
+
+  .lobby-footnote { padding-top: 4px; font-size: 10.5px; line-height: 1.5; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ИГРОВАЯ СТРАНИЦА: ОДИН ЭКРАН БЕЗ ПРОКРУТКИ
+   Стол = колонка: шапка стола · доска (растёт) · касса ставки.
+   Ничего не выезжает за экран — canvas Crash, колесо и поле
+   всегда видны вместе с полем ставки и кнопкой «Играть».
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  body[data-view="game"] .main-shell { overflow: hidden; padding-bottom: 0; }
+  body[data-view="game"] .content {
+    padding: 8px var(--page-pad) calc(var(--dock-h) + var(--safe-b) + 6px);
+    overflow: hidden;
+  }
+
+  .game-view { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 6px; }
+  .game-view.hidden { display: none; }
+
+  /* ── Шапка стола в одну строку ─────────────────────── */
+  .game-head {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 2px;
+    border: 0;
+  }
+
+  .back-link {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    grid-column: 1;
+    grid-row: 1;
+    place-items: center;
+    border: 1px solid var(--hair-strong);
+    border-radius: 2px;
+    color: var(--paper-dim);
+    font-size: 16px;
+    text-decoration: none;
+  }
+  .back-link span { display: none; }
+
+  #game-view .game-head .game-title-block {
+    display: flex;
+    min-width: 0;
+    grid-column: 2 / -1;
+    grid-row: 1;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+  #game-category { display: none; }
+  #game-view .game-title-block h1 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #game-description { display: none; }
+  .odds-indicator { display: none; }
+
+  .game-rules { position: static; margin: 0; }
+  .game-rules summary {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid var(--hair-strong);
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 0;
+    list-style: none;
+  }
+  .game-rules summary::-webkit-details-marker { display: none; }
+  .game-rules summary::before,
+  .game-rules[open] summary::before { content: none; }
+  .game-rules summary::after { content: "?"; font: 600 14px/1 var(--font-mono); }
+  .game-rules[open] summary { border-color: var(--clay); color: var(--clay); }
+  .game-rules p {
+    position: absolute;
+    z-index: 30;
+    top: 44px;
+    right: 0;
+    left: 0;
+    max-height: 44dvh;
+    margin: 0;
+    padding: 12px;
+    overflow-y: auto;
+    border: 1px solid var(--hair-strong);
+    border-radius: 3px;
+    background: #1a1613;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  /* ── Колонка: доска + касса ────────────────────────── */
+  #game-view .game-layout {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .game-board-shell {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 3px;
+    background: rgba(26, 22, 19, 0.72);
+  }
+
+  .game-board-shell .board-topline { display: none; }
+
+  .game-board {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .game-board > * { min-width: 0; min-height: 0; }
+
+  .board-message {
+    display: -webkit-box;
+    min-height: 26px;
+    flex: none;
+    overflow: hidden;
+    padding: 5px 10px;
+    border-top: 1px solid var(--hair);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  /* ── Касса ставки ──────────────────────────────────── */
+  .bet-panel {
+    position: static;
+    display: grid;
+    min-height: 0;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 6px;
+    padding: 8px;
+    border-radius: 3px;
+    box-shadow: none;
+  }
+
+  .bet-panel .panel-heading,
+  .bet-panel .bet-label,
+  .bet-panel .panel-disclaimer,
+  .bet-panel .panel-responsible-note { display: none; }
+
+  .bet-input-row {
+    grid-column: 1;
+    grid-row: 1;
+    height: 44px;
+    gap: 6px;
+    padding: 0 8px;
+    border-radius: 2px;
+  }
+  .bet-input-row input {
+    height: 100%;
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .bet-input-row span { font-size: 10px; letter-spacing: 0.1em; }
+
+  .play-button {
+    grid-column: 2;
+    grid-row: 1;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .bet-boundaries,
+  .bet-presets,
+  .play-button,
+  .option-control { margin-top: 0; }
+
+  .bet-presets {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    gap: 4px;
+    min-width: 0;
+  }
+  .bet-presets button {
+    min-width: 0;
+    min-height: 40px;
+    flex: 1;
+    padding: 0 4px;
+    font-size: 10.5px;
+  }
+
+  #game-view[data-game] .bet-boundaries {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+  }
+  #game-view[data-game] .bet-boundaries button {
+    min-width: 0;
+    min-height: 40px;
+    flex: 1;
+    padding: 0 4px;
+    overflow: hidden;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .option-control {
+    display: flex;
+    min-width: 0;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+  }
+  #option-label { margin-bottom: 0; font-size: 10px; letter-spacing: 0.16em; }
+  .option-control #options {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  #options::-webkit-scrollbar { display: none; }
+  #options button {
+    min-width: 58px;
+    min-height: 36px;
+    flex: 0 0 auto;
+    padding: 0 10px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  /* ползунки настроек (краш, мины, лимбо, плинко, кено) */
+  #options > .keno-setting,
+  #options > .auto-cashout-toggle,
+  #options > .multiplier-row {
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+  #options .keno-setting {
+    display: flex;
+    width: auto;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #options .keno-setting > span { display: none; }
+  #options .auto-cashout-toggle { gap: 6px; margin: 0; font-size: 10px; white-space: nowrap; }
+  #options .auto-cashout-toggle input { width: 18px; height: 18px; }
+  #options .multiplier-row { gap: 6px; margin: 0; }
+  #options .multiplier-row input[type="range"] { width: 72px; min-width: 52px; height: 20px; }
+  #options .multiplier-row output { min-width: 26px; font-size: 10.5px; }
+  #options .slider-ends,
+  #options .option-hint { display: none; }
+  #options .option-randomize { min-height: 36px; padding: 0 8px; font-size: 10px; white-space: nowrap; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CRASH · SLOTS · ROULETTE
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* ── Crash: график тянется, HUD в две строки ────────── */
+  #game-view[data-game] .cf-stage {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #game-view[data-game] .cf-hud {
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 8px;
+  }
+
+  #game-view[data-game] .cf-hud-main { gap: 0; }
+  #game-view[data-game] .cf-hud-label { gap: 5px; font-size: 10px; letter-spacing: 0.12em; }
+  #game-view[data-game] .cf-hud-label i { width: 5px; height: 5px; }
+  #flight-multiplier {
+    font-size: clamp(22px, 7.6vw, 30px);
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+  }
+  #game-view[data-game] .cf-hud-sub { display: none; }
+
+  #game-view[data-game] .cf-hud-side { gap: 4px; padding: 0; }
+  #game-view[data-game] .cf-stat { min-width: 0; gap: 0; padding: 2px 6px; }
+  #game-view[data-game] .cf-stat span { font-size: 10px; letter-spacing: 0.06em; }
+  #game-view[data-game] .cf-stat b { font-size: 11px; }
+  #game-view[data-game] .cf-stat-target { display: none; }
+
+  #game-view[data-game] .cf-window {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  #game-view[data-game] .cf-window .cf-view { flex: 1; height: auto; min-height: 0; }
+  #game-view[data-game] .cf-canvas { width: 100%; height: 100%; }
+
+  #game-view[data-game] .cf-route { top: 7px; left: 7px; gap: 6px; }
+  #game-view[data-game] .cf-route span { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .cf-route b { padding: 2px 5px; font-size: 10px; }
+  #game-view[data-game] .cf-tape { display: none !important; }
+
+  #game-view[data-game] .cf-status { min-height: 22px; flex: none; padding: 3px 8px; font-size: 10px; letter-spacing: 0.06em; }
+  #game-view[data-game] .cf-history { display: flex; flex: none; gap: 4px; padding: 4px 0 0; overflow-x: auto; }
+  #game-view[data-game] .cf-history-chip { padding: 2px 6px; font-size: 10px; }
+
+  /* ── Слоты: весь корпус — барабаны, приборы, лампочки ─ */
+  #game-view[data-game] .sl-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; justify-content: space-between; gap: 4px; padding: 6px; }
+  #game-view[data-game] .sl-topline {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+  }
+  #game-view[data-game] .sl-plaque { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .sl-plaque b { font-size: 11px; }
+  #game-view[data-game] .sl-rule { font-size: 10px; letter-spacing: 0.03em; white-space: nowrap; }
+  #game-view[data-game] .sl-marquee { display: flex; flex: none; gap: 5px; padding: 3px 6px; }
+  #game-view[data-game] .sl-marquee b { font-size: 10px; letter-spacing: 0.14em; }
+  #game-view[data-game] .sl-bulb { width: 4px; height: 4px; }
+
+  #game-view[data-game] .sl-cabinet {
+    display: grid;
+    min-height: 0;
+    max-height: 196px;
+    flex: 1 1 auto;
+    grid-template-columns: 26px minmax(0, 1fr) 26px;
+    align-content: center;
+    gap: 5px;
+    padding: 6px;
+  }
+  #game-view[data-game] .sl-rail { padding: 5px 2px; gap: 3px; }
+  #game-view[data-game] .sl-rail span { font-size: 10px; letter-spacing: 0.04em; }
+  #game-view[data-game] .sl-rail b { font-size: 10px; }
+  #game-view[data-game] .sl-rail em { display: none; }
+  #game-view[data-game] .sl-rivet { width: 5px; height: 5px; }
+
+  #game-view[data-game] .slot-window { display: grid; align-content: center; padding: 5px; }
+  /* высота ячейки = высота барабана; офсет остановки app.js считает
+     по реальной высоте значка, поэтому менять их можно вместе */
+  #game-view[data-game] .slot-reels { height: 132px; gap: 4px; }
+  #game-view[data-game] .slot-cylinder { height: 132px; }
+  #game-view[data-game] .slot-track > span { height: 132px; font-size: clamp(32px, 10vw, 44px); }
+
+  #game-view[data-game] .sl-meters { flex: none; gap: 4px; }
+  #game-view[data-game] .sl-meter { gap: 2px; padding: 3px 2px; }
+  #game-view[data-game] .sl-meter span { font-size: 10px; letter-spacing: 0.06em; }
+  #game-view[data-game] .sl-meter b { font-size: 11px; }
+
+  #game-view[data-game] .slot-bottomline { flex: none; gap: 3px; padding: 5px 7px; }
+  #game-view[data-game] .slot-result { font-size: 10px; }
+  #game-view[data-game] .slot-payouts { gap: 5px; overflow-x: auto; }
+  #game-view[data-game] .slot-payouts span { font-size: 10px; }
+  #game-view[data-game] .slot-payouts span i { font-size: 10px; }
+
+  #game-view[data-game] .sl-tray { display: flex; height: 13px; flex: none; }
+  #game-view[data-game] .sl-tray i { width: 8px; height: 8px; }
+  #game-view[data-game] .sl-tray b { font-size: 10px; letter-spacing: 0.1em; }
+
+  /* ── Рулетка: колесо + компактный результат ─────────── */
+  #game-view[data-game] .rl-stage {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+
+  #game-view[data-game] .rl-wheel-col { min-height: 0; flex: 1; justify-content: center; gap: 2px; }
+  #game-view[data-game] .rl-wheel-wrap { width: min(100%, 40vh, 310px); }
+  #game-view[data-game] .rl-wheel-meta { display: none; }
+
+  #game-view[data-game] .rl-side {
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #game-view[data-game] .rl-result-card { flex: 0 0 auto; gap: 4px; padding: 6px 8px; }
+  #game-view[data-game] .rl-result-caption { font-size: 10px; letter-spacing: 0.14em; }
+  #game-view[data-game] .rl-result-body { gap: 6px; }
+  #game-view[data-game] .roulette-outcome { width: 32px; height: 32px; font-size: 14px; }
+  #game-view[data-game] .rl-result-info { gap: 1px; }
+  #game-view[data-game] .rl-result-info b { font-size: 10px; letter-spacing: 0.08em; }
+  #game-view[data-game] .rl-result-info span { font-size: 10px; }
+
+  #game-view[data-game] .rl-history-block { min-width: 0; flex: 1; gap: 4px; padding: 6px 8px; }
+  #game-view[data-game] .rl-history { flex-wrap: nowrap; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+  #game-view[data-game] .rl-history::-webkit-scrollbar { display: none; }
+  #game-view[data-game] .rl-history span { min-width: 22px; height: 22px; font-size: 10px; }
+  #game-view[data-game] .rl-legend,
+  #game-view[data-game] .rl-payout-note { display: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BLACKJACK · PLINKO · LIMBO · HI-LO
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* ── Блэкджек: стол на всю доску, шпаргалка убрана ──── */
+  #game-view[data-game] .bj-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; align-items: stretch; gap: 6px; }
+  #game-view[data-game] .bj-topline,
+  #game-view[data-game] .blackjack-card-guide { display: none !important; }
+
+  #game-view[data-game] .bj-table {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 12px 8px 8px;
+  }
+  /* стол как в зале: дилер сверху, игрок перед строкой ставки */
+  #game-view[data-game] .bj-player-zone { margin-top: auto; }
+  #game-view[data-game] .bj-player { margin-bottom: 4px; }
+  #game-view[data-game] .bj-mark {
+    display: grid;
+    height: auto;
+    justify-items: center;
+    place-items: center;
+    opacity: 0.55;
+  }
+  #game-view[data-game] .bj-mark b { font-size: clamp(56px, 16vw, 84px); line-height: 0.82; letter-spacing: -2px; }
+  #game-view[data-game] .bj-mark span,
+  #game-view[data-game] .bj-mark i { font-size: 10px; letter-spacing: 0.24em; }
+  #game-view[data-game] .bj-betline { font-size: 10px; }
+
+  #game-view[data-game] .blackjack-hand { gap: 2px; }
+  #game-view[data-game] .hand-title { width: 100%; justify-content: center; gap: 10px; font-size: 10px; letter-spacing: 0.12em; }
+  #game-view[data-game] .hand-title b { min-width: 30px; height: 24px; font-size: 12px; }
+
+  #game-view[data-game] .cards-row { min-height: 0; gap: 0; padding: 4px 0; }
+  #game-view[data-game] .result-card { width: 54px; height: 76px; margin-left: -14px; font-size: 17px; border-radius: 6px; }
+  #game-view[data-game] .result-card .bj-corner { font-size: 10px; }
+
+  #game-view[data-game] .blackjack-actions { gap: 6px; padding: 6px 0 2px; }
+  #game-view[data-game] .blackjack-actions .button { min-height: 40px; flex: 1; font-size: 10.5px; }
+  /* «Остановиться» — вторая по важности кнопка стола. Глобальный
+     .button-quiet на телефонах скрыт, поэтому показываем её здесь. */
+  #game-view[data-game] .blackjack-actions .button-quiet { display: inline-flex; }
+  #game-view[data-game] .blackjack-actions .button-quiet:disabled {
+    display: inline-flex;
+    border-color: var(--hair);
+    color: var(--muted-soft);
+    opacity: 0.55;
+  }
+  #game-view[data-game] .bj-chip { display: none; }
+
+  /* ── Плинко: доска по центру, корзины мелкие ────────── */
+  #game-view[data-game] .pk-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 4px; }
+  #game-view[data-game] .pk-topline,
+  #game-view[data-game] .pk-bezel,
+  #game-view[data-game] .pk-foot { display: none !important; }
+
+  #game-view[data-game] .pk-cabinet {
+    display: flex;
+    width: min(100%, var(--pk-width, 100%));
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    gap: 0;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #game-view[data-game] .pk-cabinet .plinko-board {
+    width: 100%;
+    min-height: 0;
+    border: 1px solid var(--hair) !important;
+    border-radius: 3px;
+  }
+  #game-view[data-game] .pk-cabinet .plinko-peg { width: 5px; height: 5px; }
+
+  /* корзины ровно под сеткой колышков: без боковых отступов,
+     размер шрифта считает buildPlinkoBoard() под шаг корзин */
+  #game-view[data-game] .pk-cabinet .plinko-buckets { gap: 2px; padding: 3px 0 0; border-radius: 3px; }
+  #game-view[data-game] .pk-cabinet .plinko-buckets span {
+    min-height: 22px;
+    padding: 0 1px;
+    font-size: var(--pk-bucket-font, 10px);
+  }
+
+  /* ── Лимбо: ствол на всю доску, шкала слева ─────────── */
+  #game-view[data-game] .lb-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; align-items: stretch; gap: 5px; padding: 8px; }
+  #game-view[data-game] .lb-topline {
+    display: flex;
+    width: 100%;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 0;
+  }
+  #game-view[data-game] .lb-plaque { font-size: 10px; letter-spacing: 0.12em; }
+  #limbo-target-display { padding: 4px 9px; font-size: 12px; }
+
+  #game-view[data-game] .lb-shaft { flex: 1; min-height: 0; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; }
+  #game-view[data-game] .lb-ladder { padding-right: 3px; }
+  #game-view[data-game] .lb-tick b { font-size: 10px; }
+  #game-view[data-game] .lb-tick i { width: 5px; }
+  #game-view[data-game] .lb-gate span { font-size: 10px; letter-spacing: 0.06em; }
+  #game-view[data-game] .lb-gate b { font-size: 10px; }
+
+  #game-view[data-game] .lb-chamber .limbo-core { gap: 2px; padding: 8px; }
+  #game-view[data-game] .lb-chamber .limbo-core span { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .lb-chamber .limbo-core strong { font-size: clamp(26px, 8.6vw, 34px); }
+  #game-view[data-game] .lb-chamber .limbo-core i { font-size: 10px; }
+  #game-view[data-game] .limbo-footnote { margin: 0; font-size: 10px; text-align: center; }
+
+  /* ── Hi-Lo: две карты рядом ────────────────────────── */
+  #game-view[data-game] .hl-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 4px; }
+  #game-view[data-game] .hl-topline { display: none !important; }
+
+  #game-view[data-game] .hilo-stage {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  #game-view[data-game] .hilo-card-group { gap: 4px; }
+  #game-view[data-game] .hilo-label,
+  #game-view[data-game] .hilo-next-label { font-size: 10px; letter-spacing: 0.12em; }
+  #game-view[data-game] .hilo-card { width: min(38vw, 132px); height: min(52vw, 180px); border-radius: 6px; }
+  #game-view[data-game] .hilo-card span { font-size: clamp(26px, 9vw, 38px); }
+  #game-view[data-game] .hilo-card small { font-size: 10px; }
+  #game-view[data-game] .hilo-direction { gap: 2px; font-size: 16px; }
+  #game-view[data-game] .hilo-direction span { font-size: 10px; }
+  #game-view[data-game] .hl-shoe { display: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   KENO · DICE · COIN FLIP
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* ── Кено: сетка 8 колонок во всю высоту стола ──────── */
+  #game-view[data-game] .kn-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 4px; }
+  #game-view[data-game] .kn-topline { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 4px; }
+  #game-view[data-game] .kn-plaque { font-size: 10px; letter-spacing: 0.12em; }
+  #keno-hit-count { font-size: 11px; }
+
+  #game-view[data-game] .kn-payhead,
+  #game-view[data-game] .keno-payouts { display: none !important; }
+
+  #game-view[data-game] .keno-number-grid {
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(34px, 52px);
+    align-content: center;
+    gap: 4px;
+  }
+  #game-view[data-game] .keno-number {
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    border-radius: 2px;
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
+
+  #game-view[data-game] .kn-draw { flex: none; gap: 2px; padding: 4px 4px 0; }
+  #game-view[data-game] .keno-draw-caption { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .keno-draw-row { min-height: 0; margin: 0; padding: 4px; font-size: 10px; text-align: center; }
+  #game-view[data-game] .keno-draw-row span { min-width: 22px; height: 22px; font-size: 10px; }
+
+  /* ── Кости ──────────────────────────────────────────── */
+  #game-view[data-game] .dc-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 4px; }
+  #game-view[data-game] .dc-topline { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 3px 4px; }
+  #game-view[data-game] .dc-plaque { font-size: 10px; letter-spacing: 0.12em; }
+  #dice-throw { font-size: 10px; }
+
+  #game-view[data-game] .dice-table {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px;
+  }
+  #game-view[data-game] .dice-cage { --dice-size: clamp(64px, 19vw, 92px); --dice-gap: 8px; justify-content: center; }
+  #game-view[data-game] .dice-total-card { gap: 1px; padding: 3px 10px; }
+  #game-view[data-game] .dice-total-card span { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .dice-score { font-size: 22px; }
+  #game-view[data-game] .dc-baseline,
+  #game-view[data-game] .dice-caption { display: none !important; }
+
+  /* ── Монетка ────────────────────────────────────────── */
+  #game-view[data-game] .cn-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 6px; }
+  #game-view[data-game] .cn-topline { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 2px; }
+  #game-view[data-game] .cn-plaque { font-size: 10px; letter-spacing: 0.14em; }
+  #game-view[data-game] .cn-rule { font-size: 10px; letter-spacing: 0.06em; }
+
+  #game-view[data-game] .cn-stage { display: grid; min-height: 0; flex: 1; align-items: end; justify-items: center; padding: 8px 10px 48px; }
+  #game-view[data-game] .cn-shell .coin-spinner { width: clamp(120px, 27vh, 190px); height: clamp(120px, 27vh, 190px); }
+  #game-view[data-game] .cn-tray { bottom: 26px; width: min(52%, 260px); height: 26px; }
+  #game-view[data-game] .cn-tray::after { bottom: -16px; height: 44px; }
+  #game-view[data-game] .cn-coin-shadow { bottom: 30px; }
+
+  #game-view[data-game] .cn-plate { display: grid; flex: none; gap: 2px; padding: 7px; }
+  #game-view[data-game] .coin-caption { font-size: 11.5px; }
+  #game-view[data-game] .cn-plate small { font-size: 10px; letter-spacing: 0.1em; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MINES · TOWER
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* ── Мины: квадрат по остатку высоты ────────────────── */
+  #game-view[data-game] .mn-layout { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 0; }
+  .game-view[data-game="mines"] .bet-panel { display: grid; flex-direction: row; }
+
+  #game-view[data-game] .mines-stage {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+  }
+  #game-view[data-game] .mn-topline { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 6px; padding: 2px; }
+  #game-view[data-game] .mn-plaque { font-size: 10px; letter-spacing: 0.1em; }
+  #game-view[data-game] .mines-status { gap: 6px; }
+  #game-view[data-game] .mines-status span { font-size: 10px; }
+  #game-view[data-game] .mines-status b { font-size: 12px; }
+
+  #game-view[data-game] .mines-grid {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    flex: 1;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    gap: 4px;
+  }
+  #game-view[data-game] .mn-layout .mine-cell { border-radius: 4px; font-size: 13px; }
+
+  #game-view[data-game] .mn-actions { display: flex; flex: none; gap: 4px; margin: 0; }
+  #game-view[data-game] .mn-actions .button { min-height: 38px; flex: 1; padding: 0 6px; font-size: 10px; letter-spacing: 0.04em; }
+  #game-view[data-game] .mn-actions .button-quiet { display: inline-flex; }
+  #game-view[data-game] .mines-ladder,
+  #game-view[data-game] .mines-activity { display: none !important; }
+
+  /* ── Башня: этажи жмутся по высоте, панель — под башней ── */
+  #game-view[data-game] .tw-shell { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 4px; }
+  #game-view[data-game] .tw-topline,
+  #game-view[data-game] .tw-crown { display: none !important; }
+
+  #game-view[data-game] .tw-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #game-view[data-game] .tw-tower-col {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  #game-view[data-game] .tower-stage {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+  }
+  #game-view[data-game] .tower-info { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 6px; padding: 1px 2px; }
+  #game-view[data-game] .tower-info span { font-size: 10px; letter-spacing: 0.06em; }
+  #tower-multiplier { font-size: 13px; }
+
+  #game-view[data-game] .tower-grid {
+    display: grid;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #game-view[data-game] .tower-floor {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: 22px 44px minmax(0, 1fr);
+    gap: 4px;
+  }
+  #game-view[data-game] .tower-floor-label { font-size: 10px; }
+  #game-view[data-game] .tower-floor-mult { font-size: 10px; }
+  #game-view[data-game] .tower-tiles { gap: 4px; }
+  #game-view[data-game] .tower-tile { width: 100%; height: 100% !important; min-height: 24px; border-radius: 3px; font-size: 13px; }
+
+  #game-view[data-game] .tower-panel {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 6px;
+    padding: 8px;
+  }
+  #game-view[data-game] .tower-ladder-head { grid-column: 1 / -1; }
+  #game-view[data-game] .tower-ladder {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+  }
+  #game-view[data-game] .tower-ladder-step {
+    display: grid;
+    min-width: 0;
+    justify-items: center;
+    gap: 1px;
+    padding: 4px 6px;
+  }
+  #game-view[data-game] .tower-controls {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 6px;
+    margin-top: 0;
+  }
+  #game-view[data-game] .tower-controls .button { min-height: 34px; flex: 1; margin-top: 0; font-size: 10px; }
+  #game-view[data-game] .tower-controls .button-quiet { display: inline-flex; }
+  #game-view[data-game] .tower-status { grid-column: 1 / -1; padding: 0 2px; font-size: 10px; }
+
+  #game-view[data-game] .tower-controls { display: flex; flex: none; gap: 4px; margin: 0; }
+  #game-view[data-game] .tower-controls .button { min-height: 36px; flex: 1; padding: 0 6px; font-size: 10px; letter-spacing: 0.03em; }
+  #game-view[data-game] .tower-controls .button-quiet { display: inline-flex; }
+  #game-view[data-game] .tower-status { flex: none; min-height: 0; padding: 0 2px; font-size: 10px; line-height: 1.3; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ИСТОРИЯ · КОШЕЛЁК
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .page-head { margin: 0 0 12px; padding-bottom: 10px; }
+  .page-head h1 { margin: 6px 0 4px; font-size: clamp(22px, 6.6vw, 28px); }
+  .page-head p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* ── История ────────────────────────────────────────── */
+  .history-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 1px;
+    margin-bottom: 12px;
+  }
+  .history-summary article { gap: 4px; padding: 10px 8px; }
+  .history-summary article > span { font-size: 10px; letter-spacing: 0.1em; }
+  .history-summary article > b { font-size: clamp(13px, 3.8vw, 16px); }
+
+  .history-row { gap: 10px; min-height: 52px; padding: 10px 4px; }
+  .history-game { gap: 9px; min-width: 0; }
+  .history-game-icon { width: 28px; height: 28px; flex: none; font-size: 12px; }
+  .history-game b { font-size: 11.5px; }
+  .history-game small { margin-top: 2px; font-size: 10px; }
+  .history-row > *:last-child { flex: none; text-align: right; font-size: 11px; }
+
+  #history-more { width: 100%; min-height: 44px; margin-top: 10px; }
+
+  /* ── Кошелёк ────────────────────────────────────────── */
+  .wallet-balance-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    margin-bottom: 12px;
+  }
+  .wallet-balance-summary article { gap: 4px; padding: 10px 8px; }
+  .wallet-balance-summary article > span { font-size: 10px; letter-spacing: 0.08em; }
+  .wallet-balance-summary article > strong { font-size: clamp(13px, 3.8vw, 16px); }
+  .wallet-balance-summary article > small { display: none; }
+
+  .wallet-bonus-note { margin-bottom: 12px; font-size: 10.5px; line-height: 1.5; }
+
+  .wallet-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wallet-card { gap: 8px; padding: 14px; }
+  .wallet-card h2 { font-size: 18px; }
+  .wallet-hint { font-size: 10.5px; line-height: 1.55; }
+  .wallet-card label { font-size: 10px; }
+  .wallet-card input { min-height: 46px; padding: 0 12px; font-size: 16px; }
+  .wallet-card .button { width: 100%; min-height: 46px; align-self: stretch; }
+  .wallet-feedback { font-size: 10.5px; }
+
+  .wallet-transactions { margin-top: 16px; }
+  .wallet-transactions .catalog-heading { gap: 8px; padding-bottom: 8px; }
+  .wallet-transactions .catalog-heading h2 { font-size: 17px; }
+  .wallet-transaction { gap: 8px; min-height: 50px; padding: 10px 4px; }
+  .wallet-transaction b { font-size: 11.5px; }
+  .wallet-transaction small { font-size: 10px; }
+  .wallet-transaction-amount { font-size: 11px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   МОДАЛЬНЫЕ ОКНА · ПОДДЕРЖКА
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .modal-backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .auth-modal,
+  .sbp-modal {
+    width: 100%;
+    max-height: 92dvh;
+    gap: 10px;
+    padding: 18px var(--page-pad) calc(16px + var(--safe-b));
+    overflow-y: auto;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .auth-modal h2 { font-size: clamp(22px, 6.4vw, 27px); }
+  .auth-modal > p { font-size: 11.5px; line-height: 1.5; }
+  .modal-close { width: 40px; height: 40px; font-size: 17px; }
+
+  #auth-form { gap: 10px; }
+  #auth-form label { gap: 5px; }
+  #auth-form label > span,
+  .phone-auth-label > span:first-child { font-size: 10px; }
+
+  #auth-form input,
+  .phone-input-wrap,
+  .phone-country-button {
+    min-height: 46px;
+    font-size: 16px;
+  }
+  .phone-input-wrap input { font-size: 16px; }
+  /* Код «+7» держим тем же кеглем, что и номер: иначе строка «пляшет». */
+  .phone-input-wrap span { padding-left: 10px; font-size: 16px; }
+  .phone-country-button { padding: 0 8px; }
+  .phone-country-menu { max-height: 45dvh; }
+  .phone-hint { font-size: 10px; }
+
+  .auth-submit { width: 100%; min-height: 48px; font-size: 11.5px; }
+  .auth-switch { min-height: 44px; font-size: 11px; }
+  .auth-error { font-size: 10.5px; }
+  .privacy-note { font-size: 10px; line-height: 1.5; }
+
+  .sbp-qr { width: min(64vw, 220px); height: auto; margin: 0 auto; }
+
+  /* ── Поддержка: лист над доком ──────────────────────── */
+  .support-panel {
+    position: fixed;
+    z-index: 70;
+    top: auto;
+    right: 8px;
+    bottom: calc(var(--dock-h) + var(--safe-b) + 8px);
+    left: 8px;
+    display: flex;
+    width: auto;
+    max-height: min(68dvh, 480px);
+    flex-direction: column;
+  }
+  .support-head { padding: 10px 12px; }
+  .support-log { min-height: 120px; flex: 1; overflow-y: auto; }
+  .support-quick { gap: 5px; padding: 8px 12px; }
+  .support-quick button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+  .support-form { gap: 6px; padding: 8px 12px calc(10px + var(--safe-b)); }
+  .support-input { height: 44px; font-size: 16px; }
+  .support-send { width: 44px; height: 44px; font-size: 15px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   НИЗКИЕ ЭКРАНЫ И УЗКИЕ ТЕЛЕФОНЫ
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) and (max-height: 700px) {
+  :root { --dock-h: 52px; --rail-h: 50px; }
+
+  .dock-link { min-height: 44px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .support-button,
+  .rail-all { width: 36px; height: 36px; }
+  .lang-switch button { height: 36px; }
+  .balance-pill { height: 36px; }
+
+  .back-link,
+  .game-rules summary { width: 36px; height: 36px; }
+  .game-head { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .bet-panel { gap: 5px; padding: 6px; }
+  .bet-input-row { height: 40px; }
+  .bet-input-row input { font-size: 16px; }
+  .play-button { height: 40px; min-height: 40px; }
+  .bet-presets button,
+  .bet-boundaries button { min-height: 32px; }
+  .board-message { min-height: 22px; font-size: 10px; -webkit-line-clamp: 1; }
+  #game-view[data-game] .cf-hud-label { display: none; }
+  #flight-multiplier { font-size: 24px; }
+  #game-view[data-game] .hilo-card { height: min(46vw, 150px); }
+  #game-view[data-game] .coin-spinner { width: min(28vh, 128px); height: min(28vh, 128px); }
+  #game-view[data-game] .cn-stage { min-height: 168px; }
+  #game-view[data-game] .cn-shell .coin-spinner { width: min(22vh, 116px); height: min(22vh, 116px); }
+  #game-view[data-game] .cn-tray { bottom: 14px; width: 54%; height: 20px; }
+  #game-view[data-game] .cn-coin-shadow { bottom: 18px; }
+  #game-view .game-board { overflow-y: auto; }
+  #game-view[data-game] .lb-shaft { grid-template-columns: 36px minmax(0, 1fr); }
+  .hero-copy p { display: none; }
+  .cover-desc { display: block; }
+}
+
+@media (max-width: 400px) {
+  :root { --page-pad: 10px; }
+
+  .brand-mark { width: 36px; height: 36px; font-size: 16px; }
+  .balance-pill { padding: 0 8px; font-size: 11px; }
+  .lang-switch button { min-width: 32px; padding: 0 4px; font-size: 10px; }
+
+  /* узкая шапка: регистрация превращается в «＋» */
+  #account-actions #register-open {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+  #account-actions #register-open::after {
+    display: inline;
+    content: "+";
+    font-size: 19px;
+  }
+
+  .bet-presets button { min-height: 34px; font-size: 10px; }
+  .bet-boundaries button { min-height: 34px; font-size: 10px; }
+  .play-button { font-size: 10.5px; }
+
+  /* настройки панели остаются в одну строку: слайдеры короче */
+  #options .multiplier-row input[type="range"] { width: 56px; }
+  #options .multiplier-row output { min-width: 22px; }
+  #options .option-randomize { min-height: 34px; padding: 0 6px; font-size: 10px; }
+
+  .hero-facts b { font-size: 13px; }
+  .hero-facts li { flex-direction: column; align-items: flex-start; gap: 2px; padding-right: 6px; }
+  .hero-facts span { font-size: 10px; letter-spacing: 0.04em; }
+  .cover-title { font-size: 24px; }
+  .index-slip,
+  .index-list .orbit-node { min-height: 44px; padding: 0 6px; }
+  .slip-name { font-size: 11.5px; }
+
+  #game-view[data-game] .mn-actions .button { font-size: 10px; }
+  #game-view[data-game] .tower-controls .button { font-size: 10px; }
+  #game-view[data-game] .keno-number-grid { gap: 3px; }
+  #game-view[data-game] .keno-number { font-size: 10px; }
+  #game-view[data-game] .result-card { width: 48px; height: 68px; margin-left: -16px; font-size: 15px; }
+}
+
+@media (max-width: 340px) {
+  /* Узкий телефон: баланс всё равно показываем — только компактнее. */
+  .balance-pill { height: 32px; min-height: 32px; gap: 3px; padding: 0 6px; font-size: 10px; }
+  #profile-name { max-width: 58px; }
+  #game-view[data-game] .slot-payouts { display: none; }
+
+  /* Самые узкие экраны: строка телефона должна влезть целиком,
+     поэтому экономия на внутренних отступах, а не на кегле (16px — порог зума iOS). */
+  .phone-country-button { padding: 0 6px; gap: 5px; }
+  .phone-input-wrap span { padding-left: 7px; }
+  #auth-form .phone-input-wrap input { padding: 0 6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ТЕЛЕФОН · ФИНАЛЬНОЕ ВЫРАВНИВАНИЕ СТОЛА
+   Блок стоит последним в файле, поэтому перебивает craft.css,
+   где высоты кассы заданы под десктоп (поле 42, кнопка 44 с
+   отступом 10px, пресеты 32 против MIN/MAX 40).
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  :root {
+    --stake-row-h: 46px;   /* поле ставки и главная кнопка */
+    --stake-chip-h: 38px;  /* быстрые ставки и MIN/MAX */
+  }
+
+  /* Подсказки «ПРОБЕЛ — играть · 1–4 — ставка» нужны только с клавиатурой:
+     на телефоне они съедали 34px высоты стола и рвались на две строки. */
+  #game-view .panel-shortcuts { display: none !important; }
+
+  /* Строка 1: поле и кнопка — одна высота, без сдвига вниз. */
+  #game-view .bet-input-row,
+  #game-view .bet-panel .play-button {
+    height: var(--stake-row-h);
+    min-height: var(--stake-row-h);
+    margin-top: 0;
+    align-self: stretch;
+  }
+  #game-view .bet-input-row input { height: 100%; }
+
+  /* Строка 2: пресеты и MIN/MAX — одинаковая высота у контейнеров и кнопок. */
+  #game-view .bet-presets,
+  #game-view .bet-boundaries {
+    height: var(--stake-chip-h);
+    min-height: var(--stake-chip-h);
+    align-items: stretch;
+  }
+  #game-view[data-game] .bet-presets button,
+  #game-view[data-game] .bet-boundaries button {
+    height: 100%;
+    min-height: var(--stake-chip-h);
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  #game-view[data-game] .bet-boundaries button { font-size: 10px; }
+
+  /* Настройки стола (слайдеры, варианты) — та же строка высотой ровно под кнопки. */
+  #game-view .option-control { margin-top: 0; }
+  #game-view #options button { min-height: 34px; }
+
+  /* Строка состояния под доской: без фиксированной высоты из craft.css,
+     иначе на низких экранах текст обрезался посередине. */
+  #game-view .game-board-shell > .board-message {
+    display: -webkit-box;
+    min-height: 0;
+    padding: 6px 10px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  /* Кнопки «открыть клетку / забрать выплату»: одинаковая высота,
+     даже когда подпись переносится на две строки. */
+  #game-view[data-game] .mn-actions .button {
+    height: 38px;
+    min-height: 38px;
+    padding-block: 0;
+    line-height: 1.15;
+  }
+
+  /* Доска не сжимается ниже читаемого размера: если высоты не хватает,
+     прокручивается сам стол, а не обрезается картинка. */
+  body[data-view="game"] .content {
+    padding-bottom: calc(var(--dock-h) + var(--safe-b) + 8px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #game-view .game-board { min-height: 250px; }
+  #game-view .game-head { padding-bottom: 0; }
+}
+
+/* Низкие экраны: те же пропорции, но на два шага компактнее. */
+@media (max-width: 900px) and (max-height: 700px) {
+  :root {
+    --stake-row-h: 42px;
+    --stake-chip-h: 34px;
+  }
+  #game-view .game-board { min-height: 220px; }
+  #game-view .game-board-shell > .board-message { -webkit-line-clamp: 2; font-size: 10px; padding: 5px 8px; }
+  #game-view[data-game] .mn-actions .button { height: 34px; min-height: 34px; }
+  #game-view[data-game] .bet-boundaries button { font-size: 10px; }
+}
+
+/* Совсем узкие/низкие экраны (iPhone SE, 320×568): подсказка в одну строку,
+   монета меньше, чтобы плашка «орёл или решка» не уезжала за стол. */
+@media (max-width: 900px) and (max-height: 640px) {
+  #game-view .game-board-shell > .board-message { -webkit-line-clamp: 2; }
+
+  /* ── Монетка: сцена больше не требует 168px, плашка остаётся в столе ── */
+  #game-view[data-game] .cn-stage { min-height: 0; padding: 6px 8px 26px; }
+  #game-view[data-game] .cn-shell .coin-spinner,
+  #game-view[data-game] .coin-spinner {
+    width: clamp(92px, 22vh, 128px);
+    height: clamp(92px, 22vh, 128px);
+  }
+  #game-view[data-game] .cn-tray { width: min(48%, 220px); bottom: 20px; }
+  #game-view[data-game] .cn-plate { padding: 5px 7px; }
+
+  /* ── Плинко: ряды не сжимаются вниз, кабинет скроллится ── */
+  #game-view[data-game] .pk-cabinet { overflow-y: auto; scrollbar-width: thin; }
+  #game-view[data-game] .pk-cabinet .plinko-board { flex: none; }
+
+  /* ── Блэкджек: кнопки не выходят за стол ── */
+  #game-view[data-game] .blackjack-actions { padding-bottom: 0; }
+  #game-view[data-game] .blackjack-actions .button { min-height: 34px; }
+
+  /* ── Кости: карточка суммы не касается рамки стола ── */
+  #game-view[data-game] .dice-table { gap: 5px; }
+  #game-view[data-game] .dice-cage { --dice-size: clamp(56px, 22vw, 84px); }
+  #game-view[data-game] .dice-total-card { min-height: 42px; }
+}
+
+
+
+/* ══════════════════════════════════════════════════════════════════
+   ТЕЛЕФОН · СТОЛЫ, КОТОРЫЕ РАНЬШЕ ОБРЕЗАЛИСЬ
+   Рулетка: колесо 310px не влезало в колонку 280px и наезжало на
+   карточки результата. Теперь колесо считается от высоты колонки.
+   Мины: сетка забирает освободившееся место. Блэкджек и кости:
+   карты и кубики крупнее, чтобы стол не выглядел пустым.
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* ── Рулетка ─────────────────────────────────────────── */
+  #game-view[data-game] .rl-wheel-col { min-width: 0; gap: 0; }
+  #game-view[data-game] .rl-wheel-wrap {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 312px;
+    flex: 0 1 auto;
+    aspect-ratio: 1 / 1;
+  }
+  /* карточки под колесом: результат и история делят ширину без вылетов */
+  #game-view[data-game] .rl-side {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  #game-view[data-game] .rl-result-card { min-width: 0; flex: 0 1 auto; }
+  #game-view[data-game] .rl-result-info { min-width: 0; }
+  #game-view[data-game] .rl-result-info b,
+  #game-view[data-game] .rl-result-info span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #game-view[data-game] .rl-history-empty { white-space: normal; line-height: 1.3; }
+
+  /* ── Мины ────────────────────────────────────────────── */
+  #game-view[data-game] .mn-topline { min-height: 0; padding: 0; }
+  #game-view[data-game] .mines-status { padding: 0; }
+  #game-view[data-game] .mines-grid { padding: 7px; gap: 5px; }
+  #game-view[data-game] .mn-actions { min-height: 0; }
+
+  /* ── Блэкджек: карты читаемого размера ───────────────── */
+  #game-view[data-game] .result-card {
+    width: clamp(54px, 15.4vw, 72px);
+    height: clamp(76px, 21.6vw, 100px);
+    font-size: clamp(17px, 4.8vw, 22px);
+  }
+  #game-view[data-game] .result-card .bj-corner { font-size: clamp(10px, 2.9vw, 13px); }
+
+  /* ── Кости: кубики крупнее, но три в ряд по ширине ───── */
+  #game-view[data-game] .dice-cage { --dice-size: clamp(64px, 24vw, 96px); }
+  #game-view[data-game] .dice-total-card { min-height: 46px; }
+
+  /* ── Плинко: подписи выплат читаемее ─────────────────── */
+  #game-view[data-game] .pk-cabinet .plinko-buckets span { min-height: 26px; font-size: var(--pk-bucket-font, 10px); }
+}
+
+/* Ландшафт телефона (высота 360–520px): доска получает минимум и скроллится
+   целиком, вместо того чтобы резать карты блэкджека и другие столы. */
+@media (max-width: 900px) and (max-height: 520px) {
+  #game-view .game-board-shell { overflow-y: auto; }
+  #game-view .game-board { min-height: 300px; overflow: visible; }
+  #game-view[data-game] .bj-shell,
+  #game-view[data-game] .bj-table { overflow-y: visible; }
+  #game-view .game-head { min-height: 0; }
+}
+
+
+/* =========================================================
+   ПЕРЕДЕЛКА · МОБИЛЬНЫЕ ПРАВИЛА
+   Лобби, шторка настроек, сводки, шапки столов и чат.
+   Файл последний, поэтому эти правила сильнее craft.css.
+   ========================================================= */
+@media (max-width: 900px) {
+  /* ── Лобби: факты столбиком, значок меньше ───────────── */
+  .lobby-hero .hero-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+
+  .lobby-hero .hero-facts li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 9px;
+    padding: 9px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--craft-line);
+  }
+
+  .lobby-hero .hero-facts li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fact-glyph { width: 22px; height: 22px; font-size: 10px; }
+  .fact-glyph > svg { width: 11px; height: 11px; }
+  .lobby-hero .hero-facts b { font-size: 17px; }
+  .lobby-hero .hero-facts .fact-body > span { font-size: 10px; }
+  .lobby-hero .hero-facts small { font-size: 10px; }
+
+  /* ── Ведомость зала: компактные строки ───────────────── */
+  .hero-ledger .pulse-ticker-item { padding: 7px 0; gap: 1px 8px; }
+  .hero-ledger .pulse-ticker-game { font-size: 11px; }
+  .hero-ledger .pulse-ticker-mult { font-size: 11px; }
+  .hero-ledger .pulse-ticker-who,
+  .hero-ledger .pulse-ticker-when { font-size: 10px; }
+
+  /* ── Сводки: одна колонка, без «калькулятора» ────────── */
+  .history-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+  .history-summary .hs-item { padding: 11px 12px; gap: 6px; }
+  .history-summary .hs-item > b { font-size: 16px; }
+
+  .wallet-balance-summary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+  /* ── Шапка стола: чипы живут только на широком экране ── */
+  .game-head .game-high-chips { display: none; }
+
+  /* ── Рулетка: параметры стола уже показаны в ставке ──── */
+  #game-view .rl-spec { display: none; }
+
+  /* ── Нижние полосы столов ─────────────────────────────── */
+  #game-view .hl-foot li,
+  #game-view .dc-foot li,
+  #game-view .cn-foot li { padding: 6px 7px; gap: 3px; }
+  #game-view .hl-foot span,
+  #game-view .dc-foot span,
+  #game-view .cn-foot span { font-size: 10px; letter-spacing: 0.12em; }
+  #game-view .hl-foot b,
+  #game-view .dc-foot b,
+  #game-view .cn-foot b { font-size: 10px; }
+
+  /* ── Шторка столов: настройки языка ──────────────────── */
+  .sheet-settings { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; }
+  .lang-switch-sheet { justify-content: stretch; gap: 6px; }
+  .lang-switch-sheet button { flex: 1 1 0; justify-content: center; padding: 8px 6px; }
+  .lang-switch-sheet button > span { font-size: 11px; }
+}
+
+@media (max-width: 520px) {
+  /* имя в профиле уступает место языку и балансу */
+  .top-actions #profile-name { display: none; }
+  .top-actions .lang-switch-top button { min-width: 30px; height: 30px; padding: 0 6px; font-size: 10px; }
+
+  /* на узком экране «Создать аккаунт» остаётся иконкой: подпись не влезает
+     между балансом, языком и чатом */
+  #register-open {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  #register-open::before {
+    content: "＋";
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  /* чат поддержки: прижат к низу экрана как лист */
+  .support-panel {
+    position: fixed;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    max-height: min(72dvh, 520px);
+    border-radius: 12px;
+  }
+  .support-log { max-height: min(46dvh, 320px); }
+
+  #game-view .hl-foot li,
+  #game-view .dc-foot li,
+  #game-view .cn-foot li { padding: 5px 6px; }
+  #game-view .hl-foot span,
+  #game-view .dc-foot span,
+  #game-view .cn-foot span { font-size: 10px; }
+  #game-view .hl-foot b,
+  #game-view .dc-foot b,
+  #game-view .cn-foot b { font-size: 10px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ФИНАЛЬНАЯ ПРАВКА МАСШТАБА НИЗКИХ ЭКРАНОВ
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) and (max-height: 640px) {
+  /* Монетка на 320×568: сцена держит монету целиком, а не режет её
+     по верхней границе (раньше min-height: 0 сжимал сцену до 76px). */
+  #game-view[data-game] .cn-stage { min-height: 112px; padding: 2px 8px 16px; }
+  #game-view[data-game] .cn-shell .coin-spinner,
+  #game-view[data-game] .coin-spinner {
+    width: clamp(82px, 16vh, 100px);
+    height: clamp(82px, 16vh, 100px);
+  }
+  #game-view[data-game] .cn-tray { width: min(46%, 180px); height: 16px; bottom: 10px; }
+  #game-view[data-game] .cn-tray::after { bottom: -10px; height: 28px; }
+  #game-view[data-game] .cn-coin-shadow { bottom: 12px; }
+  /* нижняя полоса монетки не влезает в 200px стола — убираем её,
+     чтобы она не выглядывала из-под кассы обрезанной */
+  #game-view[data-game] .cn-foot { display: none; }
+}
+
+/* Рулетка на низком экране: колесо целиком помещается в видимую часть стола,
+   а карточки результата уходят ниже и доступны прокруткой самого стола. */
+@media (max-width: 900px) and (max-height: 700px) {
+  #game-view[data-game="roulette"] .rl-wheel-col { min-height: 0; flex: 0 0 auto; gap: 0; }
+  #game-view[data-game="roulette"] .rl-wheel-wrap {
+    width: 184px;
+    max-width: 100%;
+    height: auto;
+    max-height: 184px;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    justify-self: center;
+  }
+  #game-view[data-game="roulette"] .rl-wheel-meta { display: none; }
+  #game-view[data-game="roulette"] .rl-stage { height: auto; min-height: 100%; }
+}
+
+/* Узкие телефоны (320–360px): в шапке остаётся только нужное, а пресеты
+   ставки перестают наезжать друг на друга. Язык переключается в шторке. */
+@media (max-width: 360px) {
+  .top-actions .lang-switch-top { display: none; }
+  .top-actions { gap: 5px; }
+  .profile { padding: 0 6px 0 3px; gap: 4px; }
+  #game-view .play-button { padding: 0 8px; gap: 6px; font-size: 10px; letter-spacing: 0.02em; }
+  #game-view .bet-presets { gap: 3px; }
+  #game-view[data-game] .bet-presets button { padding: 0 2px; }
+  #game-view[data-game] .bet-presets button[data-bet="25"],
+  #game-view[data-game] .bet-presets button[data-bet="250"] { display: none; }
+  #game-view[data-game] .bet-boundaries { gap: 3px; }
+  #game-view[data-game] .bet-boundaries button { padding: 0 1px; letter-spacing: 0; }
+}
+
+/* Кено на телефоне: числа занимают свою высоту сверху, а зона розыгрыша
+   растягивается на остаток стола — вместо пустоты вокруг сетки. */
+@media (max-width: 900px) {
+  #game-view[data-game] .keno-number-grid { flex: none; grid-auto-rows: 44px; }
+  #game-view[data-game] .kn-draw {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto minmax(44px, 1fr);
+  }
+}
+

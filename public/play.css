@@ -1,0 +1,679 @@
+/* =========================================================
+   LUMI CLUB · «Игра в один экран»
+   Игровая секция забирает остаток окна: шапка сжимается,
+   поле тянется по высоте, панель ставки всегда рядом.
+   Страница в игре не прокручивается — вместо неё скроллится
+   только то, что реально не влезло (лента, лестница, правила).
+   Подключается последней, после theme.css / games.css / orbit.css.
+   ========================================================= */
+
+@media (min-width: 861px) and (min-height: 600px) {
+  /* ---------- каркас: высота окна вместо высоты контента ---------- */
+
+  html:has(#game-view:not(.hidden)) { overflow: hidden; }
+
+  .app-shell:has(#game-view:not(.hidden)) {
+    display: flex;
+    height: 100dvh;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .app-shell:has(#game-view:not(.hidden)) .statusrail { flex: 0 0 auto; }
+  .app-shell:has(#game-view:not(.hidden)) .main-shell {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .app-shell:has(#game-view:not(.hidden)) .content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: clamp(10px, 1.4vw, 18px);
+    overflow: auto;
+  }
+  .app-shell:has(#game-view:not(.hidden)) .footer { display: none; }
+
+  #game-view:not(.hidden) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  /* ---------- компактная шапка: одна строка + подпись ---------- */
+
+  #game-view .game-head {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 14px;
+    min-height: 0;
+    margin-bottom: 0;
+    padding-bottom: 10px;
+  }
+  #game-view .back-link {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 6px 12px 6px 10px;
+    font-size: 10px;
+  }
+  #game-view .game-title-block {
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    min-width: 0;
+  }
+  #game-view .game-title-block h1 {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 28px);
+    letter-spacing: -0.7px;
+  }
+  #game-view .game-title-block p {
+    display: -webkit-box;
+    flex-basis: 100%;
+    max-width: none;
+    overflow: hidden;
+    font-size: 10.5px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+  #game-view .game-rules { position: relative; margin-top: 0; font-size: 10px; }
+  #game-view .game-rules summary { padding: 3px 9px; }
+  #game-view .game-rules p {
+    position: absolute;
+    z-index: 25;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(420px, 52vw);
+    margin: 0;
+    padding: 11px 13px;
+    border: 1px solid rgba(160, 138, 255, 0.28);
+    border-radius: 12px;
+    background: #14101f;
+    box-shadow: 0 24px 50px -22px #000;
+  }
+  #game-view .game-head .game-high-chips {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+  }
+  /* ---------- стол и панель ставки: делят высоту экрана ---------- */
+
+  #game-view .game-layout {
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 22vw, 336px);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0;
+    gap: 14px;
+  }
+  #game-view .game-board-shell {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    padding: 12px;
+  }
+  #game-view .board-topline { flex: 0 0 auto; padding: 0 2px 6px; }
+  #game-view .game-board {
+    flex: 1 1 auto;
+    min-height: 220px;
+    height: auto;
+    padding: 10px;
+    overflow: auto;
+    align-content: safe center;
+    scrollbar-color: #4b4270 transparent;
+    scrollbar-width: thin;
+  }
+  #game-view .board-message {
+    flex: 0 0 auto;
+    margin-top: 6px;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+  #game-view .bet-panel {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    max-height: 100%;
+    min-height: 0;
+    padding: 16px;
+    overflow: auto;
+    scrollbar-color: #4b4270 transparent;
+    scrollbar-width: thin;
+  }
+  /* акцентная линия панели держится за саму панель, а не за широкий контейнер:
+     раньше она тянулась через весь экран и перечёркивала «Все игры» и бейдж шанса */
+  #game-view .bet-panel::before {
+    right: 16px;
+    left: 16px;
+  }
+  #game-view .bet-panel .panel-heading { margin-bottom: 12px; }
+  #game-view .bet-panel .bet-label { margin-top: 12px; }
+  #game-view .bet-panel .panel-disclaimer { margin-top: 12px; }
+  #game-view .bet-panel .play-button { margin-top: 14px; }
+
+  /* ---------- «Мины»: квадрат по высоте экрана, а не по ширине ---------- */
+
+  #game-view[data-game="mines"] .game-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: stretch;
+  }
+  #game-view[data-game="mines"] .mn-layout {
+    height: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 230px);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+  }
+  #game-view[data-game="mines"] .mines-activity { display: none; }
+  #game-view[data-game="mines"] .mines-stage {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px;
+    container-type: size;
+  }
+  #game-view[data-game="mines"] .mines-ladder {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 11px;
+  }
+  #game-view[data-game="mines"] .mines-grid {
+    width: min(100%, calc(100cqh - 122px));
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+    align-self: center;
+    justify-self: center;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 7px;
+  }
+  #game-view[data-game="mines"] .mine-cell {
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  #game-view[data-game="mines"] .mn-actions { gap: 6px; }
+  #game-view[data-game="mines"] .mn-actions .button { min-height: 34px; }
+  #game-view[data-game="mines"] .mines-random { min-height: 34px; margin-top: 0; }
+  #game-view[data-game="mines"] .mines-cashout { min-height: 34px; margin-top: 0; }
+
+  /* ---------- «Башня»: башня и панель делят поле, этажи тянутся по высоте ---------- */
+
+  #game-view[data-game="tower"] .game-board {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: stretch;
+  }
+  #game-view[data-game="tower"] .tw-shell {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  #game-view[data-game="tower"] .tw-body {
+    min-height: 0;
+  }
+  #game-view[data-game="tower"] .tower-stage {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 11px;
+  }
+  #game-view[data-game="tower"] .tower-grid {
+    min-height: 0;
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 4px;
+  }
+  #game-view[data-game="tower"] .tower-floor { min-height: 0; }
+  #game-view[data-game="tower"] .tower-tile { height: 100%; min-height: 18px; }
+  #game-view[data-game="tower"] .tower-floor-label { min-height: 18px; }
+  #game-view[data-game="tower"] .tower-panel { min-height: 0; }
+  #game-view[data-game="tower"] .tower-ladder {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  #game-view[data-game="tower"] .tower-controls .button { min-height: 34px; }
+  #game-view[data-game="tower"] .tower-status { font-size: 10px; line-height: 1.35; }
+
+  /* ---------- «Рулетка»: колесо и последний результат рядом ---------- */
+
+  #game-view[data-game="roulette"] .rl-stage {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(178px, 238px);
+    gap: clamp(14px, 2.6vw, 34px);
+  }
+  #game-view[data-game="roulette"] .rl-wheel-wrap {
+    width: clamp(212px, min(30vw, calc(100dvh - 420px)), 344px);
+  }
+  #game-view[data-game="roulette"] .rl-wheel-col { gap: 10px; }
+
+  /* ---------- «Crash»: сцена вписана в экран целиком ----------
+     Доска больше не скроллится внутри: окно полёта забирает остаток
+     высоты, а лента последних раундов всегда видна под статусом. */
+
+  #game-view[data-game="crash"] .game-board,
+  #game-view[data-game="limbo"] .game-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: stretch;
+    align-content: stretch;
+  }
+  #game-view[data-game="crash"] .game-board {
+    padding: 10px;
+    overflow: hidden;
+  }
+  #game-view[data-game="crash"] .cf-stage {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    align-content: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+  #game-view[data-game="crash"] .cf-hud { margin-bottom: 0; padding: 10px 12px; }
+  #game-view[data-game="crash"] #flight-multiplier { font-size: clamp(30px, 3.6vw, 46px); }
+  #game-view[data-game="crash"] .cf-window {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    padding: 8px;
+  }
+  #game-view[data-game="crash"] .cf-window .cf-view {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 96px;
+  }
+  #game-view[data-game="crash"] .cf-status {
+    min-height: 28px;
+    padding: 6px 12px;
+  }
+  #game-view[data-game="crash"] .cf-history { flex: 0 0 auto; padding: 0 2px 1px; }
+  #game-view[data-game="crash"] .cf-history-chip {
+    min-width: 52px;
+    padding: 4px 9px;
+    font-size: 10px;
+  }
+
+  /* Низкое окно: убираем подпись под множителем, чтобы окно полёта
+     не сжималось до минимума и лента оставалась видимой. */
+  @media (max-height: 820px) {
+    #game-view[data-game="crash"] .cf-stage { gap: 6px; padding: 10px; }
+    #game-view[data-game="crash"] .cf-hud-sub { display: none; }
+    #game-view[data-game="crash"] .cf-hud { padding: 8px 11px; }
+    #game-view[data-game="crash"] .cf-window { padding: 7px; }
+    #game-view[data-game="crash"] .cf-tape { margin-top: 5px; height: 12px; }
+  }
+  #game-view[data-game="limbo"] .lb-shell {
+    height: 100%;
+    min-height: 0;
+    gap: 10px;
+    padding: 14px;
+  }
+  #game-view[data-game="limbo"] .lb-shaft { min-height: 0; }
+  #game-view[data-game="plinko"] .pk-shell { gap: 10px; padding: 12px; }
+}
+
+/* широкий экран: стол · лестница выплат · лента ставок в один ряд */
+@media (min-width: 1240px) and (min-height: 600px) {
+  #game-view[data-game="mines"] .mn-layout {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #game-view[data-game="mines"] .mines-activity {
+    display: grid;
+    grid-row: 1;
+    grid-column: 3;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    align-self: stretch;
+    padding: 11px;
+  }
+}
+
+/* =========================================================
+   Низкое окно (ноутбуки 1280×720 и ниже по высоте):
+   столы сжимаются на несколько процентов, чтобы кадр остался
+   целым и без прокрутки.
+   ========================================================= */
+
+@media (min-width: 861px) and (max-height: 820px) {
+  #game-view .game-head { gap: 2px 12px; }
+  #game-view .game-title-block p { display: none; }
+
+  #game-view[data-game="keno"] .kn-shell { gap: 9px; padding: 12px; }
+  #game-view[data-game="keno"] .kn-shell .keno-number { height: clamp(28px, 4vw, 36px); }
+
+  #game-view[data-game="dice"] .dice-stage { min-height: 0; gap: 8px; }
+  #game-view[data-game="dice"] .dice-table { min-height: 0; }
+  #game-view[data-game="dice"] .dice-cage {
+    --dice-size: clamp(64px, 8.4vw, 88px);
+    padding: 8px 6px 0;
+  }
+
+  #game-view[data-game="blackjack"] .blackjack-table { min-height: 0; }
+  #game-view[data-game="blackjack"] .bj-table { gap: 8px; padding: 14px 14px 10px; }
+
+  #game-view[data-game="coinflip"] .cn-shell { gap: 8px; }
+  #game-view[data-game="coinflip"] .cn-stage { min-height: 0; }
+
+  #game-view[data-game="plinko"] .pk-shell { gap: 8px; padding: 10px; }
+}
+
+/* =========================================================
+   ЧАТ ПОДДЕРЖКИ — компактное выпадающее окно в шапке
+   ========================================================= */
+.support { position: relative; display: flex; }
+.support-button {
+  position: relative;
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid rgba(160, 138, 255, 0.24);
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(109, 59, 255, 0.22), rgba(12, 9, 24, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #cfc6ff;
+  font: 700 12px var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.support-button:hover,
+.support-open .support-button {
+  border-color: rgba(196, 161, 255, 0.6);
+  color: #f2ecff;
+  box-shadow: 0 0 22px -8px rgba(160, 120, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.support-glyph {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 7px;
+  background: linear-gradient(150deg, #8b5cff, #4bd6ff);
+  color: #0a0a16;
+  font-size: 11px;
+}
+.support-alert {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7dffc4;
+  box-shadow: 0 0 9px #7dffc4;
+  animation: support-pulse 2.4s ease-out infinite;
+}
+.support-alert.hidden,
+.support-panel.hidden { display: none; }
+@keyframes support-pulse { 50% { opacity: 0.35; } }
+
+.support-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: min(330px, calc(100vw - 24px));
+  max-height: min(430px, calc(100vh - 130px));
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(160, 138, 255, 0.26);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(109, 59, 255, 0.3), transparent 60%),
+    rgba(12, 10, 24, 0.96);
+  box-shadow: 0 26px 60px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+  animation: support-pop 0.18s ease-out;
+}
+@keyframes support-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+
+.support-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(160, 138, 255, 0.14);
+}
+.support-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #7a4dff, #36d7c4);
+  color: #08111a;
+  font: 800 13px var(--font-body);
+}
+.support-meta { display: grid; margin-right: auto; gap: 2px; }
+.support-meta b { color: #f4f0ff; font: 700 12px var(--font-body); }
+.support-meta small { display: flex; align-items: center; gap: 5px; color: #8f86b0; font-size: 10px; }
+.support-meta small i { width: 6px; height: 6px; border-radius: 50%; background: #7dffc4; box-shadow: 0 0 8px #7dffc4; }
+.support-close {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(160, 138, 255, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  color: #a99fd0;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.support-close:hover { border-color: rgba(196, 161, 255, 0.6); color: #fff; }
+
+.support-log {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 118px;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.support-msg { display: grid; gap: 3px; }
+.support-msg time { color: #6f6790; font-size: 10px; }
+.support-msg-user { justify-items: end; }
+.support-bubble {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.support-msg-support .support-bubble {
+  border: 1px solid rgba(160, 138, 255, 0.18);
+  border-bottom-left-radius: 4px;
+  background: rgba(109, 59, 255, 0.14);
+  color: #ded7ff;
+}
+.support-msg-user .support-bubble {
+  border: 1px solid rgba(116, 232, 203, 0.28);
+  border-bottom-right-radius: 4px;
+  background: linear-gradient(150deg, rgba(116, 232, 203, 0.2), rgba(59, 140, 255, 0.14));
+  color: #d8fff6;
+}
+.support-typing .support-bubble { display: flex; align-items: center; gap: 4px; }
+.support-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b9a7ff;
+  animation: support-typing 1s ease-in-out infinite;
+}
+.support-typing i:nth-child(2) { animation-delay: 0.15s; }
+.support-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes support-typing {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+.support-quick { display: flex; flex-wrap: wrap; gap: 5px; }
+.support-quick button {
+  padding: 5px 9px;
+  border: 1px solid rgba(160, 138, 255, 0.22);
+  border-radius: 9px;
+  background: rgba(160, 138, 255, 0.08);
+  color: #c9c1ea;
+  font: 700 10px var(--font-body);
+  cursor: pointer;
+}
+.support-quick button:hover {
+  border-color: rgba(196, 161, 255, 0.6);
+  background: rgba(160, 138, 255, 0.16);
+  color: #fff;
+}
+
+.support-form { display: flex; gap: 6px; }
+.support-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(160, 138, 255, 0.22);
+  border-radius: 11px;
+  background: rgba(8, 7, 16, 0.72);
+  color: #f2ecff;
+  font-size: 11px;
+}
+.support-input::placeholder { color: #6f6790; }
+.support-input:focus {
+  outline: none;
+  border-color: rgba(196, 161, 255, 0.7);
+  box-shadow: 0 0 0 3px rgba(139, 92, 255, 0.16);
+}
+.support-send {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(150deg, #8b5cff, #4bd6ff);
+  color: #0a0a16;
+  font-size: 13px;
+  cursor: pointer;
+}
+.support-send:hover { filter: brightness(1.12); }
+
+@media (max-width: 1400px) {
+  .support-label { display: none; }
+  .support-button { padding: 0 10px; }
+}
+@media (max-width: 860px) {
+  /* Шапка имеет backdrop-filter — это containing block для fixed-потомков,
+     поэтому панель держим absolute под кнопкой: так она не уезжает за экран. */
+  .support-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -6px;
+    left: auto;
+    bottom: auto;
+    width: min(330px, calc(100vw - 20px));
+    max-height: min(66vh, 420px);
+  }
+}
+
+/* =========================================================
+   БОНУСНЫЙ СЧЁТ — пилюля в шапке и карточки кошелька
+   ========================================================= */
+.bonus-pill {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid rgba(125, 255, 196, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(125, 255, 196, 0.16), rgba(75, 214, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #c8ffe9;
+  font: 800 12.5px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bonus-pill.hidden { display: none; }
+.bonus-pill small { color: #8fe9c6; font: 800 10px var(--font-body); letter-spacing: 1.1px; }
+.bonus-symbol {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #7dffc4, #4bd6ff);
+  color: #04191a;
+  font-size: 10px;
+}
+
+.wallet-balance-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wallet-balance-summary .wallet-summary-bonus::after { background: linear-gradient(90deg, #7dffc4, #4bd6ff); }
+.wallet-balance-summary .wallet-summary-bonus strong { color: #b8ffe6; }
+.wallet-balance-summary .wallet-summary-main::after { background: linear-gradient(90deg, #ffcf6b, #ff8ab3); }
+.wallet-balance-summary .wallet-summary-main strong { color: #ffe6a8; }
+
+.wallet-bonus-note {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 13px;
+  border: 1px dashed rgba(125, 255, 196, 0.24);
+  border-radius: 12px;
+  background: rgba(125, 255, 196, 0.05);
+  color: #a7b8c6;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+.wallet-bonus-note span { color: #7dffc4; }
+
+@media (max-width: 1100px) {
+  .bonus-pill small { display: none; }
+}
+@media (max-width: 860px) {
+  .wallet-balance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+}
+@media (max-width: 520px) {
+  .wallet-balance-summary { grid-template-columns: minmax(0, 1fr); }
+  .bonus-pill { padding: 0 9px; }
+}
+
+/* =========================================================
+   ПЛИНКО — вспышка колышка в момент реального отскока
+   ========================================================= */
+.pk-cabinet .plinko-peg { transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; }
+.pk-cabinet .plinko-peg.plinko-peg-hit {
+  background: radial-gradient(circle at 32% 28%, #ffffff, #ffe6a8 44%, #d68a2d);
+  box-shadow: 0 0 16px #ffcb6ecc, 0 0 26px #ffb84d66;
+  transform: scale(1.4);
+}
+.pk-cabinet .plinko-live-ball { will-change: transform; }
+
+
+
