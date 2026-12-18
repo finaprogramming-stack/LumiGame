@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#151210">
-    <meta name="description" content="Lumi Atelier — тихий игровой клуб: двенадцать столов, живой пульс раундов и общий баланс монет." data-en-content="Lumi Atelier — a quiet gaming club: twelve tables, a live pulse of rounds and one shared coin balance.">
-    <title data-en="Lumi Atelier — gaming club">Lumi Atelier — игровой клуб</title>
+    <meta name="description" content="LumiGame — онлайн-клуб с 12 играми: Crash, слоты, рулетка, блэкджек, Плинко, Мины и другие. Бесплатная регистрация, 500 монет на старт, честный RNG." data-en-content="LumiGame — an online club with 12 games: Crash, slots, roulette, blackjack, Plinko, Mines and more. Free sign-up, 500 starter coins, fair RNG.">
+    <title data-en="LumiGame — online casino and games: 12 tables, play online">LumiGame — онлайн-казино и игры: 12 столов, играть онлайн</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- seo:head -->
     <link rel="stylesheet" href="/styles.css?v=atelier-v2">
     <link rel="stylesheet" href="/crash.css?v=atelier-v2">
     <link rel="stylesheet" href="/roulette.css?v=atelier-v1">
@@ -70,7 +71,7 @@
             <div class="lobby-hero">
               <div class="hero-copy">
                 <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span data-en="THE HALL · 12 TABLES · OPEN">ЗАЛ · 12 СТОЛОВ · ОТКРЫТ</span></div>
-                <h1 data-en="Twelve rooms.<br><span>One entrance.</span>">Двенадцать комнат.<br><span>Один вход.</span></h1>
+                <h1 data-en="LumiGame — online casino and games<br><span>Twelve tables, one entrance.</span>">LumiGame — онлайн-казино и игры<br><span>Двенадцать столов. Один вход.</span></h1>
                 <p data-en="The club is arranged like an atelier: the cover of the selected table on the left, the index of all twelve on the right. No grids, no tiles — just a list that leads straight into a game.">Клуб собран как витрина мастерской: слева — обложка выбранного стола, справа — индекс всех двенадцати. Никаких сеток и плиток: только список, который ведёт прямо в игру.</p>
                 <ul class="hero-facts">
                   <li>
@@ -213,6 +214,7 @@
                 <button class="deck-all" id="deck-all" type="button" data-open-nav><span data-en="All tables as a list">Все столы списком</span> <span aria-hidden="true">⊞</span></button>
               </div>
             </section>
+            <!-- seo:lobby-section -->
           </section>
           <section class="view game-view hidden" id="game-view">
             <div class="game-head">
@@ -304,7 +306,7 @@
             </div>
           </section>
         </main>
-        <footer class="footer"><span>LUMI ATELIER <i>·</i> <span data-en="GAMING CLUB">ИГРОВОЙ КЛУБ</span></span><span data-en="Account history and settings">История и настройки аккаунта</span></footer>
+        <footer class="footer"><span>LUMI ATELIER <i>·</i> <span data-en="GAMING CLUB">ИГРОВОЙ КЛУБ</span></span><!-- seo:footer-links --><span data-en="Account history and settings">История и настройки аккаунта</span></footer>
       </div>
       <aside class="sidebar" id="sidebar" aria-label="Все столы клуба" data-en-aria="All club tables">
         <div class="sheet-head">
@@ -409,7 +411,7 @@
         <div class="eyebrow" data-en="TOP-UP · SBP">ПОПОЛНЕНИЕ · СБП</div>
         <h2 id="sbp-modal-title" data-en="Transfer by QR code">Перевод по QR-коду</h2>
         <p data-en="Transfer the amount in your banking app. After the transfer the balance is credited manually by an administrator (within 5–10 minutes). IMPORTANT: put your first and last name in the transfer comment so we can identify your payment.">Переведите сумму в приложении банка. После перевода баланс будет зачислен администратором вручную (в течение 5-10 минут). ВАЖНО: при переводе укажите свои Имя и Фамилию, чтобы мы могли идентифицировать ваш платеж</p>
-        <img class="sbp-qr hidden" id="sbp-qr" alt="Официальный QR-код СБП для перевода" data-en-alt="Official SBP QR code for the transfer">
+        <img class="sbp-qr hidden" id="sbp-qr" alt="Официальный QR-код СБП для перевода" data-en-alt="Official SBP QR code for the transfer" loading="lazy" decoding="async" width="240" height="240">
         <p class="wallet-feedback hidden" id="sbp-not-configured" role="status" data-en="The QR code is not configured yet. An administrator needs to add an official SBP payload or bank link to SBP_QR_PAYLOAD.">QR-код пока не настроен. Администратору нужно добавить официальный payload или ссылку СБП от банка в SBP_QR_PAYLOAD.</p>
         <p class="wallet-hint" data-en="The recipient name and transfer details must be visible in the banking app before you confirm.">Имя получателя и параметры перевода должны отображаться в банковском приложении до подтверждения.</p>
       </section>

@@ -19,6 +19,7 @@ const { isValidCoinBalance, roundCoins } = require("./lib/money");
 const { HttpError } = require("./lib/http-error");
 const { STARTING_COINS, WAGER_ERROR_MESSAGE, isValidWager } = require("./lib/game-rules");
 const phoneCountries = require("./public/phone-countries");
+const seo = require("./lib/seo");
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -51,9 +52,13 @@ const MIME_TYPES = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".xml": "application/xml; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
+/* SEO-слой получает ту же функцию версионирования ассетов, что и статика */
+seo.configure({ assetVersion });
 const ROULETTE_RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 /* Слоты: символы, таблица выплат и банк дилера живут в lib/slots.js */
 const SLOT_SYMBOLS = slotsGame.SLOT_SYMBOLS;
@@ -1857,6 +1862,10 @@ async function handleApi(request, response, pathname) {
       return sendJson(response, 200, clubPulseSnapshot());
     }
 
+    if (pathname === "/api/seo-health" && request.method === "GET") {
+      return sendJson(response, 200, seo.seoHealth());
+    }
+
     if (pathname === "/api/admin/login" && request.method === "POST") {
       if (!ADMIN_PASSWORD) {
         return sendJson(response, 503, { error: "Задай ADMIN_PASSWORD в переменных окружения." });
@@ -2900,7 +2909,11 @@ function serveStaticFile(request, response, filePath) {
     return response.end(missing ? "Not found" : "Internal server error");
   }
 
-  if (isHtml) payload = Buffer.from(rewriteAssetVersions(payload.toString("utf8")), "utf8");
+  if (isHtml) {
+    const html = payload.toString("utf8");
+    const decorated = path.basename(filePath) === "index.html" ? seo.decorateIndexHtml(html) : html;
+    payload = Buffer.from(rewriteAssetVersions(decorated), "utf8");
+  }
 
   const etag = `W/"${createHash("sha256").update(payload).digest("hex").slice(0, 16)}"`;
   const versioned = /[?&]v=/.test(String(request.url || ""));
@@ -3123,11 +3136,13 @@ function logRequest(request, response, pathname, startedAtNs) {
   const status = response.statusCode;
   if (!isApi && status < 400) return;
   const durationMs = Number(process.hrtime.bigint() - startedAtNs) / 1e6;
+  /* Для 404 логируем фактический путь — по нему видно битые ссылки и ловушки краулеров */
+  const pathLabel = isApi ? apiRouteGroup(pathname) : status === 404 ? String(pathname).slice(0, 200) : "static";
   console.log(JSON.stringify({
     level: status >= 500 ? "error" : status >= 400 ? "warn" : "info",
     msg: "request",
     method: request.method,
-    path: isApi ? apiRouteGroup(pathname) : "static",
+    path: pathLabel,
     status,
     ms: Math.round(durationMs * 10) / 10,
   }));
@@ -3139,15 +3154,39 @@ const server = http.createServer((request, response) => {
   for (const [headerName, headerValue] of Object.entries(SECURITY_HEADERS)) {
     response.setHeader(headerName, headerValue);
   }
+  /* Если включены счётчики аналитики (YANDEX_METRIKA_ID / GA4_ID), CSP расширяется
+     только доменами счётчиков и хэшами инлайн-скриптов инициализации */
+  const seoCsp = seo.analyticsCspHeader(SECURITY_HEADERS["Content-Security-Policy"]);
+  if (seoCsp) response.setHeader("Content-Security-Policy", seoCsp);
 
   let pathname;
+  let search = "";
   try {
-    pathname = new URL(request.url, "http://localhost").pathname;
+    const parsedUrl = new URL(request.url, "http://localhost");
+    pathname = parsedUrl.pathname;
+    search = parsedUrl.search;
   } catch {
     response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     return response.end("Bad request");
   }
   response.on("finish", () => logRequest(request, response, pathname, startedAtNs));
+
+  const forwardedProto = String(request.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  if (forwardedProto === "https") {
+    response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  if (
+    pathname.startsWith("/api/") ||
+    pathname === "/admin" ||
+    pathname === "/admin/" ||
+    pathname === "/admin.html" ||
+    pathname.startsWith("/admin/")
+  ) {
+    response.setHeader("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  /* SEO-маршруты: robots/sitemap/manifest, серверные страницы, редиректы и 404 */
+  if (seo.handlePublic(request, response, pathname, search)) return;
 
   if (pathname.startsWith("/api/")) {
     const getRoutes = [
@@ -3169,6 +3208,7 @@ const server = http.createServer((request, response) => {
       "/api/wallet",
       "/api/sbp/qr.png",
       "/api/health",
+      "/api/seo-health",
       "/api/club/pulse",
     ];
     if (request.method !== "POST" && !(request.method === "GET" && getRoutes.includes(pathname))) {
@@ -3273,6 +3313,7 @@ if (require.main === module) {
     console.log("Virtual coin balances are stored in local JSON storage.");
     console.log(`Manual SBP top-ups: ${isSbpQrConfigured() ? "QR payload configured" : "QR payload not configured"}.`);
     console.log("Health check: /api/health (ledger audit snapshot: data/ledger-audit.json).");
+    console.log("SEO layer: /robots.txt, /sitemap.xml, /manifest.webmanifest, /games/:slug, /blog/:slug, /api/seo-health.");
   });
 }
 
