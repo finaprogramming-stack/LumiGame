@@ -1,0 +1,459 @@
+/* ==========================================================================
+   LumiGame · mobile-lobby.css — телефонное лобби (≤900px).
+
+   Подключается последним, после lumi.css, и целиком живёт внутри
+   @media (max-width: 900px): зал на десктопе не меняется ни на пиксель.
+   Здесь только то, чего не смогли сделать mobile.css и lumi.css:
+
+   · тапы шапки, шторки, домашки и модалок — 44×44 (были 30–40);
+   · строки зала без длинных описаний у десяти столов: список из
+     двенадцати столов читается с телефона как меню, а не как простыня,
+     а две входные строки «С чего начать» остаются с описанием;
+   · SEO-блок, который сервер вклеивает в лобби по метке
+     <!-- seo:lobby-section -->, — seo.css в SPA не подключён, поэтому
+     на телефоне блок получает собственную компактную вёрстку
+     (сводка, шаги, вопросы, сетка ссылок), а не голый текст;
+   · панель поддержки снова сидит над доком (mobile.css на ≤520px
+     возвращал её к нижнему краю экрана прямо под док).
+
+   Палитра — только графит и бирюза из lumi.css: --ink-*, --paper,
+   --paper-dim, --muted, --muted-soft, --hair, --hair-strong, --teal,
+   --teal-bright. Ни одного нового цвета.
+   ========================================================================== */
+@media (max-width: 900px){
+
+  /* ── Шапка: один ряд крупных тапов ──────────────────────────────────── */
+
+  /* Логотип — 44×44, сам знак остаётся 40×40 с прежней рамкой */
+  .app-shell .brand{
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+  }
+  .app-shell .brand-mark{ width: 40px; height: 40px; font-size: 18px; }
+
+  /* Язык переехал в шторку «Столы» (там крупные RU/EN), а список столов
+     открывается из дока — в шапке они дублировались и съедали 88px */
+  .app-shell .lang-switch-top,
+  .app-shell .rail-all{ display: none; }
+
+  .app-shell .top-actions{ gap: 8px; }
+
+  .app-shell .support-button{ width: 44px; height: 44px; padding: 0; }
+  .app-shell .support-button .ico{ width: 19px; height: 19px; }
+
+  .app-shell .balance-pill{ height: 44px; padding: 0 10px; font-size: 12.5px; }
+  .app-shell .profile{ height: 44px; }
+  .app-shell .avatar{ width: 32px; height: 32px; }
+  .app-shell .logout-button{ width: 44px; height: 44px; font-size: 14px; }
+
+  /* «Создать аккаунт» — снова с подписью: на 320px она влезает рядом
+     с «＋». Кнопка была иконкой 34–40px, то есть главный вход в клуб
+     на телефоне выглядел как безымянный плюс. */
+  .app-shell #account-actions #register-open{
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+  .app-shell #account-actions #register-open::before{
+    content: "+";
+    font: 400 17px/1 var(--font-body);
+  }
+  .app-shell #account-actions #register-open::after{ content: none; }
+
+  /* ── Герой зала: афиша в один экран ─────────────────────────────────── */
+
+  .app-shell .lobby-head{ padding-bottom: 14px; }
+
+  .app-shell .lobby-head h1{
+    font-size: clamp(30px, 8.6vw, 38px);
+    line-height: 1.03;
+  }
+
+  .app-shell .lobby-head h1 .lobby-sub{
+    margin-top: 0.5em;
+    padding-top: 10px;
+    background-size: 24px 1px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  /* ── Группы и строки зала ───────────────────────────────────────────── */
+
+  .app-shell .hall-group{ margin-top: 24px; }
+
+  .app-shell .hall-group-title{
+    padding: 0 0 8px 18px;
+    background: linear-gradient(var(--teal), var(--teal)) left 0.55em / 11px 2px no-repeat;
+    font-size: 15px;
+  }
+  .app-shell .hall-group-count{ font: 500 11.5px/1 var(--font-mono); }
+
+  /* Строка стола: номер, имя, характеристика и один знак перехода.
+     Описание стола в десяти строках из двенадцати скрыто — на телефоне
+     это был экран текста на каждый стол; в «С чего начать» оно остаётся. */
+  .app-shell .hall-row{
+    grid-template-columns: 24px minmax(0, 1fr) 16px;
+    grid-template-areas:
+      "no name go"
+      "no meta go";
+    column-gap: 10px;
+    min-height: 60px;
+    padding: 12px 4px 12px 2px;
+  }
+
+  .app-shell .hall-row-no{
+    align-self: center;
+    padding-top: 0;
+    font: 500 11.5px/1 var(--font-mono);
+  }
+
+  .app-shell .hall-row-name{ font-size: 17px; }
+  .app-shell .hall-row-meta{ gap: 3px 7px; margin-top: 2px; }
+  .app-shell .hall-row-spec{ font-size: 12.5px; }
+  .app-shell .hall-row-desc{ display: none; }
+  .app-shell .hall-row-glyph{ width: 14px; height: 14px; }
+  .app-shell .hall-row-live{ padding: 3px 6px; font-size: 11px; }
+  .app-shell .hall-row-tag{ gap: 5px; padding: 3px 7px 3px 6px; font-size: 11px; }
+
+  /* Один знак на все группы — шеврон: раньше у каждой группы был свой
+     (уголок, штрих, точка, ничего), и строка «без знака» на телефоне
+     читалась как обычный текст, а не как переход. */
+  .app-shell .hall-row-go{ width: 16px; height: 16px; }
+
+  .app-shell .hall-row-go::before,
+  .app-shell .hall-group-start .hall-row-go::before,
+  .app-shell .hall-group-chance .hall-row-go::before,
+  .app-shell .hall-group-field .hall-row-go::before{
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border: 0;
+    border-top: 1px solid var(--muted-soft);
+    border-right: 1px solid var(--muted-soft);
+    border-radius: 0;
+    background: transparent;
+    transform: translateY(-50%) rotate(45deg);
+    transition: border-color 0.16s ease;
+  }
+
+  /* Наведение на тач-экране залипает после тапа: вместо растягивания
+     штриха из lumi.css просто подсвечиваем шеврон */
+  .app-shell .hall-row:hover .hall-row-go::before,
+  .app-shell .hall-row:focus-visible .hall-row-go::before,
+  .app-shell .hall-group-start .hall-row:hover .hall-row-go::before,
+  .app-shell .hall-group-start .hall-row:focus-visible .hall-row-go::before,
+  .app-shell .hall-group-chance .hall-row:hover .hall-row-go::before,
+  .app-shell .hall-group-chance .hall-row:focus-visible .hall-row-go::before,
+  .app-shell .hall-group-field .hall-row:hover .hall-row-go::before,
+  .app-shell .hall-group-field .hall-row:focus-visible .hall-row-go::before{
+    width: 7px;
+    height: 7px;
+    border-radius: 0;
+    background: transparent;
+    border-top-color: var(--teal-bright);
+    border-right-color: var(--teal-bright);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  /* Две входные строки: остаются с описанием, но плотнее по вертикали */
+  .app-shell .hall-row-lead{
+    grid-template-areas:
+      "no name go"
+      "no meta go"
+      "no desc go";
+    padding: 14px 4px 14px 12px;
+  }
+  .app-shell .hall-row-lead .hall-row-no{ align-self: start; padding-top: 4px; }
+  .app-shell .hall-row-lead .hall-row-name{ font-size: 21px; }
+  .app-shell .hall-group-start .hall-row-desc{
+    display: block;
+    margin-top: 5px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  /* ── Сводка за сутки под списком ────────────────────────────────────── */
+
+  .app-shell .hall-rail{
+    gap: 11px;
+    padding: 16px 14px 14px;
+    border-radius: 6px;
+  }
+
+  .app-shell .rail-title{ font-size: 18px; }
+  .app-shell .rail-lead{ padding: 2px 0 10px; }
+
+  /* Кнопка «Сядь за стол» — полноценный тап 44px, а не 28px */
+  .app-shell .rail-cta{
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .app-shell .rail-more{ padding-top: 10px; }
+  .app-shell .rail-more .rail-sub{ margin-bottom: 4px; }
+
+  /* Строки-переходы: 44px по высоте, подпись справа не крупнее 12px */
+  .app-shell .rail-link{
+    min-height: 44px;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 13px;
+  }
+  .app-shell .rail-link small{ font-size: 11.5px; }
+
+  .app-shell .rail-sub{ font-size: 12px; }
+  .app-shell .rail-stat dt{ font-size: 11.5px; }
+
+  /* ── Док: подписи читаемые, тап не меньше 48px ──────────────────────── */
+
+  .app-shell .dock-link{ min-height: 48px; }
+  .app-shell .dock-glyph .ico{ width: 21px; height: 21px; }
+  .app-shell .dock-link small{ font-size: 11px; letter-spacing: 0.08em; }
+
+  /* ── Шторка «Столы» ─────────────────────────────────────────────────── */
+
+  .app-shell .sheet-close{ width: 44px; height: 44px; font-size: 19px; }
+  .app-shell .catalog-filter{ height: 44px; }
+  .app-shell .lang-switch-sheet button{ min-height: 44px; padding: 0 12px; font-size: 12px; }
+
+  /* ── Модалки и панель поддержки ─────────────────────────────────────── */
+
+  /* Модалки лежат прямо в body, а не в .app-shell: с префиксом
+     .app-shell эти правила не находили цель и молча висели впустую */
+  .modal-backdrop .modal-close{ width: 44px; height: 44px; font-size: 19px; }
+
+  /* Подпись, поля и кнопка входа — не 10–11.5px, как было: на телефоне
+     это единственная форма, которую заполняют пальцем */
+  .modal-backdrop .auth-modal > p{ font-size: 13px; line-height: 1.5; }
+  .modal-backdrop #auth-form label > span,
+  .modal-backdrop .phone-auth-label > span:first-child{ font-size: 11.5px; }
+  .modal-backdrop .phone-hint,
+  .modal-backdrop .privacy-note{ font-size: 11.5px; }
+  .modal-backdrop .auth-submit{ font-size: 13.5px; }
+  .modal-backdrop .auth-switch{ font-size: 13px; }
+  .modal-backdrop .auth-error{ font-size: 12px; }
+
+  /* Панель поддержки сидит над доком на всех ≤900px: правило из
+     mobile.css для ≤520px ставило её на bottom:8px, то есть под док */
+  .app-shell .support-panel{
+    right: 8px;
+    bottom: calc(var(--dock-h) + var(--safe-b) + 8px);
+    left: 8px;
+    max-height: min(64dvh, 460px);
+  }
+  .app-shell .support-close{ width: 44px; height: 44px; }
+  .app-shell .support-close .ico{ width: 18px; height: 18px; }
+  .app-shell .support-quick button{ min-height: 44px; padding: 0 13px; font-size: 11.5px; }
+  .app-shell .support-log{ max-height: min(38dvh, 260px); }
+
+  /* ── SEO-блок в лобби ────────────────────────────────────────────────
+     Сервер вклеивает <section class="seo-hall"> по метке
+     <!-- seo:lobby-section -->, но seo.css подключается только на
+     серверных страницах — в SPA блок стоял голым текстом на 5400px
+     высоты. Здесь у него своя компактная вёрстка в палитре клуба:
+     сводка, «Как начать играть», вопросы и сетка ссылок.
+     «Двенадцать столов» из блока убраны: тот же список на 30px выше
+     в строках зала. */
+
+  .app-shell .seo-hall{ margin: 6px 0 4px; }
+
+  .app-shell .seo-hall-inner{
+    box-sizing: border-box;
+    padding: 16px 14px 16px;
+    border: 1px solid var(--hair);
+    border-radius: 6px;
+    background: var(--ink-850);
+    color: var(--paper-dim);
+    font: 400 13.5px/1.58 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .app-shell .seo-hall-inner *{ box-sizing: border-box; }
+
+  .app-shell .seo-hall-inner > .seo-hall-title,
+  .app-shell .seo-hall-inner > .seo-games-grid{ display: none; }
+
+  .app-shell .seo-hall .seo-hall-head{ max-width: none; }
+
+  .app-shell .seo-hall .seo-kicker{
+    display: inline-block;
+    margin-bottom: 6px;
+    color: var(--teal-bright);
+    font: 500 11.5px/1.3 var(--font-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .app-shell .seo-hall h2{
+    margin: 0 0 10px;
+    color: var(--paper);
+    font: 600 21px/1.24 var(--font-display);
+    letter-spacing: -0.012em;
+    text-transform: none;
+  }
+
+  .app-shell .seo-hall p{
+    margin: 0 0 10px;
+    color: var(--paper-dim);
+    font: 400 13.5px/1.58 var(--font-body);
+  }
+  .app-shell .seo-hall .seo-hall-head p:last-child{ margin-bottom: 0; }
+
+  .app-shell .seo-hall h3,
+  .app-shell .seo-hall .seo-hall-title{
+    margin: 20px 0 10px;
+    color: var(--paper);
+    font: 600 16.5px/1.28 var(--font-display);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .app-shell .seo-hall-columns{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+  .app-shell .seo-hall-columns > div + div{
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+  .app-shell .seo-hall-columns .seo-hall-title:first-child{ margin-top: 0; }
+
+  /* Шаги «Как начать играть» */
+  .app-shell .seo-hall .seo-steps{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: seo-step;
+  }
+  .app-shell .seo-hall .seo-steps li{
+    position: relative;
+    margin: 0 0 8px;
+    padding: 10px 12px 11px 46px;
+    border: 1px solid var(--hair);
+    border-radius: 4px;
+    background: rgba(226, 238, 241, 0.03);
+    counter-increment: seo-step;
+  }
+  .app-shell .seo-hall .seo-steps li:last-child{ margin-bottom: 0; }
+  .app-shell .seo-hall .seo-steps li::before{
+    content: counter(seo-step);
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 3px;
+    background: rgba(46, 211, 189, 0.14);
+    color: var(--teal-bright);
+    font: 600 12.5px/1 var(--font-mono);
+  }
+  .app-shell .seo-hall .seo-steps b{
+    display: block;
+    margin-bottom: 2px;
+    color: var(--paper);
+    font: 600 13.5px/1.35 var(--font-body);
+  }
+  .app-shell .seo-hall .seo-steps span{
+    color: var(--muted);
+    font: 400 12.5px/1.5 var(--font-body);
+  }
+
+  /* Частые вопросы: тап по вопросу — 48px */
+  .app-shell .seo-hall .seo-faq{ display: grid; gap: 8px; }
+  .app-shell .seo-hall .seo-faq-item{
+    border: 1px solid var(--hair);
+    border-radius: 4px;
+    background: rgba(226, 238, 241, 0.03);
+    overflow: hidden;
+  }
+  .app-shell .seo-hall .seo-faq-item summary{
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 12px 14px;
+    color: var(--paper);
+    font: 500 13.5px/1.4 var(--font-body);
+    cursor: pointer;
+    list-style: none;
+  }
+  .app-shell .seo-hall .seo-faq-item summary::-webkit-details-marker{ display: none; }
+  .app-shell .seo-hall .seo-faq-item summary::after{
+    content: "+";
+    margin-left: auto;
+    padding-left: 12px;
+    color: var(--teal-bright);
+    font: 400 19px/1 var(--font-body);
+  }
+  .app-shell .seo-hall .seo-faq-item[open] summary::after{ content: "–"; }
+  .app-shell .seo-hall .seo-faq-item p{
+    margin: 0;
+    padding: 0 14px 12px;
+    color: var(--muted);
+    font: 400 12.5px/1.55 var(--font-body);
+  }
+
+  /* Ссылки на разделы: сетка 2 × 4 плиток по 44px вместо строк 40px */
+  .app-shell .seo-hall .seo-links{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--hair);
+  }
+  .app-shell .seo-hall .seo-links a{
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    border: 1px solid var(--hair-strong);
+    border-radius: 4px;
+    color: var(--paper-dim);
+    font: 400 12.5px/1.25 var(--font-body);
+    text-align: center;
+    text-decoration: none;
+  }
+  .app-shell .seo-hall .seo-links a:active{
+    border-color: var(--teal);
+    color: var(--teal-bright);
+    text-decoration: none;
+  }
+
+  .app-shell .seo-hall .seo-hall-note{
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+    color: var(--muted-soft);
+    font: 400 11.5px/1.5 var(--font-body);
+  }
+
+}
+
+
+
