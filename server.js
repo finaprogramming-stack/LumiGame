@@ -1360,7 +1360,7 @@ function cardLabel(rank, suit) {
 function crashMessage(round, resolution) {
   return resolution.result === "crashed"
     ? `Самолёт разбился на ${formatMessageMultiplier(round.resultMultiplier)} — кэшаут не успел.`
-    : `${resolution.result === "auto_cashed_out" ? "Авто-кэшаут" : "Ты забрал"} на ${formatMessageMultiplier(round.resultMultiplier)} · выплата ${formatMessageCoins(resolution.payout)} ${coinsWord(resolution.payout)}.`;
+    : `${resolution.result === "auto_cashed_out" ? "Авто-кэшаут" : "Ты забрал"} на ${formatMessageMultiplier(round.resultMultiplier)}, выплата ${formatMessageCoins(resolution.payout)} ${coinsWord(resolution.payout)}.`;
 }
 
 function redNumber(number) {
@@ -1456,7 +1456,7 @@ function playGame(game, wager, option, winChancePercent, context = null) {
     return {
       payout,
       outcome: { roll, dice, won, payoutMultiplier },
-      message: `Выпало ${roll} (${dice.join(" · ")}). ${won ? `Выплата ×${formatMessageCoins(payoutMultiplier)}!` : "В этот раз не повезло."}`,
+      message: `Выпало ${roll} (${dice.join(", ")}). ${won ? `Выплата ×${formatMessageCoins(payoutMultiplier)}!` : "В этот раз не повезло."}`,
     };
   }
 
@@ -2080,7 +2080,7 @@ async function handleApi(request, response, pathname) {
       const finished = round.status !== "active";
       const resultRound = minesGame.publicRound(round, resolution.result === "mine");
       let message = resolution.result === "safe"
-        ? `Безопасно! Открыто ${round.opened.length} ${cellsWord(round.opened.length)} · ${formatMessageMultiplier(round.multiplier)}.`
+        ? `Безопасно! Открыто ${round.opened.length} ${cellsWord(round.opened.length)}, ${formatMessageMultiplier(round.multiplier)}.`
         : resolution.result === "mine"
           ? "Мина! Ставка проиграна."
           : resolution.result === "won"
@@ -2180,7 +2180,7 @@ async function handleApi(request, response, pathname) {
       const finished = round.status !== "active";
       const resultRound = towerGame.publicRound(round, resolution.result === "trap");
       let message = resolution.result === "safe"
-        ? `Безопасная плитка! Пройдено ${round.currentFloor} ${floorsWord(round.currentFloor)} · ${formatMessageMultiplier(round.multiplier)}. Решай сам: продолжить или забрать выплату.`
+        ? `Безопасная плитка! Пройдено ${round.currentFloor} ${floorsWord(round.currentFloor)}, ${formatMessageMultiplier(round.multiplier)}. Решай сам: продолжить или забрать выплату.`
         : resolution.result === "trap"
           ? "Ловушка! Раунд завершён, ставка проиграна."
           : `Ты забрал ${formatMessageCoins(resolution.payout)} ${coinsWord(resolution.payout)} на ${formatMessageMultiplier(round.multiplier)}.`;
@@ -3243,7 +3243,10 @@ const server = http.createServer((request, response) => {
       ? "index.html"
       : pathname === "/admin" || pathname === "/admin/"
         ? "admin.html"
-        : decodeURIComponent(pathname.slice(1));
+        /* /history, /wallet, /game/<стол> рисует SPA: отдаём тот же index.html */
+        : seo.isSpaRoute(pathname)
+          ? "index.html"
+          : decodeURIComponent(pathname.slice(1));
   } catch {
     response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     return response.end("Bad request");

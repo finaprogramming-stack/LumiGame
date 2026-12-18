@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#151210">
+    <meta name="theme-color" content="#1b1f23">
     <title>Lumi Atelier — ручное управление балансами</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css?v=atelier-v1">
@@ -12,7 +12,7 @@
   <body class="admin-body">
     <main class="admin-shell">
       <header class="admin-header">
-        <a class="brand" href="/#/lobby"><span class="brand-icon">L</span><span class="brand-word">LUMI<span>atelier</span></span></a>
+        <a class="brand" href="/"><span class="brand-icon">L</span><span class="brand-word">LUMI<span>atelier</span></span></a>
         <div><span class="admin-mode">РУЧНЫЕ ОПЕРАЦИИ</span><button class="button button-quiet hidden" id="admin-logout" type="button">Выйти</button></div>
       </header>
       <section class="admin-login" id="admin-login">
@@ -63,7 +63,7 @@
         </section>
         <section class="admin-panel hidden" id="panel-bank" role="tabpanel" aria-labelledby="tab-bank">
           <section class="admin-card">
-            <div class="admin-section-heading"><div><div class="eyebrow">СКОЛЬЗЯЩИЕ 24 ЧАСА · UTC</div><h2>Общий банк казино</h2></div><span class="admin-row-meta" id="bank-generated-at"></span></div>
+            <div class="admin-section-heading"><div><div class="eyebrow">СКОЛЬЗЯЩИЕ 24 ЧАСА, UTC</div><h2>Общий банк казино</h2></div><span class="admin-row-meta" id="bank-generated-at"></span></div>
             <p class="admin-note">Ставки пополняют банк, выплаты его уменьшают. Пока лимит не превышен, выплата проходит полностью; при превышении действует выбранный режим. Данные банка видны только администратору.</p>
             <div class="bank-summary" id="bank-summary"></div>
           </section>
@@ -105,7 +105,7 @@
         </section>
         <section class="admin-panel hidden" id="panel-dealer" role="tabpanel" aria-labelledby="tab-dealer">
           <section class="admin-card">
-            <div class="admin-section-heading"><div><div class="eyebrow">24 ЧАСА · ЛИКВИДНОСТЬ</div><h2>Банк пополнений и выплат</h2></div><span class="admin-row-meta" id="dealer-generated-at"></span></div>
+            <div class="admin-section-heading"><div><div class="eyebrow">24 ЧАСА, ЛИКВИДНОСТЬ</div><h2>Банк пополнений и выплат</h2></div><span class="admin-row-meta" id="dealer-generated-at"></span></div>
             <p class="admin-note">Пополнения — это ставки игроков за последние 24 часа, выплаты — выигрыши за те же сутки. Банк дилера = пополнения − выплаты; через 24 часа пополнения сгорают, и подсчёт банка начинается заново. Каждая игра не может выплатить больше пополнений этой игры за 24 часа и общего банка казино; при банке дилера меньше или равном нулю выплаты блокируются. Данные видны только администратору.</p>
             <div class="bank-summary" id="dealer-summary"></div>
           </section>

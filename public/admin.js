@@ -155,7 +155,7 @@ function renderAccounts(accounts) {
     const title = document.createElement("b");
     title.textContent = account.fullName || "Имя не указано";
     const detail = document.createElement("small");
-    detail.textContent = `@${account.nickname} · ${account.phone}`;
+    detail.textContent = `@${account.nickname}, ${account.phone}`;
     identity.append(title, detail);
 
     const balances = document.createElement("div");
@@ -257,7 +257,7 @@ function renderWithdrawals(withdrawals) {
     const name = document.createElement("b");
     name.textContent = withdrawal.fullName || "Имя не указано";
     const detail = document.createElement("small");
-    detail.textContent = `@${withdrawal.nickname} · ${withdrawal.phone} · ${new Date(withdrawal.createdAt).toLocaleString("ru-RU")}`;
+    detail.textContent = `@${withdrawal.nickname}, ${withdrawal.phone}, ${new Date(withdrawal.createdAt).toLocaleString("ru-RU")}`;
     const amount = document.createElement("strong");
     amount.textContent = coinsText(withdrawal.coins);
     information.append(name, detail, amount);
@@ -279,8 +279,8 @@ function renderWithdrawals(withdrawals) {
     const name = document.createElement("b");
     name.textContent = withdrawal.fullName || "Имя не указано";
     const detail = document.createElement("small");
-    const status = withdrawal.status === "approved" ? "Одобрено · списано" : "Отклонено · возвращено";
-    detail.textContent = `@${withdrawal.nickname} · ${new Date(withdrawal.createdAt).toLocaleString("ru-RU")} · ${status}`;
+    const status = withdrawal.status === "approved" ? "Одобрено, списано" : "Отклонено, возвращено";
+    detail.textContent = `@${withdrawal.nickname}, ${new Date(withdrawal.createdAt).toLocaleString("ru-RU")}, ${status}`;
     identity.append(name, detail);
     const amount = document.createElement("strong");
     amount.textContent = withdrawal.status === "rejected"
@@ -304,7 +304,7 @@ function renderDeposits(deposits) {
     const name = document.createElement("b");
     name.textContent = deposit.fullName || "Имя не указано";
     const detail = document.createElement("small");
-    detail.textContent = `@${deposit.nickname} · ${new Date(deposit.createdAt).toLocaleString("ru-RU")}`;
+    detail.textContent = `@${deposit.nickname}, ${new Date(deposit.createdAt).toLocaleString("ru-RU")}`;
     identity.append(name, detail);
     const amount = document.createElement("strong");
     amount.textContent = `+${coinsText(deposit.coins)}`;
@@ -366,9 +366,9 @@ function bankTabActive() {
 }
 
 function bankModeLabel(mode) {
-  if (mode === "trim") return "trim · урезать";
-  if (mode === "reject") return "reject · отклонить";
-  if (mode === "pause") return "pause · пауза";
+  if (mode === "trim") return "trim, урезать";
+  if (mode === "reject") return "reject, отклонить";
+  if (mode === "pause") return "pause, пауза";
   return String(mode || "—");
 }
 
@@ -467,7 +467,7 @@ function renderBankSummary(summary, gamesData) {
   );
   const paused = summary.settings?.pausedGames || [];
   const pausedText = paused.length
-    ? paused.map((item) => `${bankGameName(item.game)} до ${bankClockText(item.pausedUntil)}`).join(" · ")
+    ? paused.map((item) => `${bankGameName(item.game)} до ${bankClockText(item.pausedUntil)}`).join(", ")
     : "нет";
   bankSummaryContainer.append(bankSummaryCard(
     "Игры на паузе",
@@ -488,10 +488,10 @@ function renderBankGames(data) {
   }
   for (const game of games) {
     const bank = Number(game.bank) || 0;
-    const pausedNote = game.paused ? ` · пауза до ${bankClockText(game.pausedUntil)} (до начала следующего часа UTC)` : "";
+    const pausedNote = game.paused ? `, пауза до ${bankClockText(game.pausedUntil)} (до начала следующего часа UTC)` : "";
     bankGamesContainer.append(bankRow({
       title: game.name,
-      detail: `поступления ${coinsText(game.funds)} · выплаты ${coinsText(game.payouts)}${pausedNote}`,
+      detail: `поступления ${coinsText(game.funds)}, выплаты ${coinsText(game.payouts)}${pausedNote}`,
       amount: coinsText(bank),
       tone: game.paused ? "warning" : bank < 0 ? "negative" : "",
       action: game.paused ? { label: "Снять паузу", onClick: () => void resumeBankGame(game.id) } : null,
@@ -513,8 +513,8 @@ function renderBankHistory(history) {
       ? (paid > 0 ? "выплата урезана" : "выплата не начислена")
       : entry.mode === "pause" ? "выплата отклонена, игра на паузе" : "выплата отклонена";
     bankLimitsContainer.append(bankRow({
-      title: `${bankGameName(entry.game)} · ${bankTimeText(entry.createdAt)}`,
-      detail: `запрошено ${coinsText(requested)} → выплачено ${coinsText(paid)} · банк игры ${coinsText(entry.availableBank)} · общий банк ${coinsText(entry.availableTotalBank)} · режим ${bankModeLabel(entry.mode)} · превышен ${reason} · ${outcome}`,
+      title: `${bankGameName(entry.game)}, ${bankTimeText(entry.createdAt)}`,
+      detail: `запрошено ${coinsText(requested)} → выплачено ${coinsText(paid)}, банк игры ${coinsText(entry.availableBank)}, общий банк ${coinsText(entry.availableTotalBank)}, режим ${bankModeLabel(entry.mode)}, превышен ${reason}, ${outcome}`,
       amount: `−${coinsText(Math.max(0, requested - paid))}`,
       tone: paid > 0 ? "warning" : "negative",
     }));
@@ -525,11 +525,11 @@ function renderBankHistory(history) {
     const sign = entry.type === "wager" ? "+" : "−";
     const verb = entry.type === "wager" ? "поставлено" : entry.type === "refund" ? "возвращено" : "выплачено";
     const statusLabel = entry.status === "trimmed"
-      ? ` · урезано с ${coinsText(entry.requestedAmount ?? entry.amount)}`
-      : entry.status === "rejected" ? " · отклонено" : "";
-    const user = entry.userId ? ` · ${entry.userId}` : "";
+      ? `, урезано с ${coinsText(entry.requestedAmount ?? entry.amount)}`
+      : entry.status === "rejected" ? ", отклонено" : "";
+    const user = entry.userId ? `, ${entry.userId}` : "";
     bankTransactionsContainer.append(bankRow({
-      title: `${bankGameName(entry.game)} · ${typeLabel} · ${bankTimeText(entry.createdAt)}`,
+      title: `${bankGameName(entry.game)}, ${typeLabel}, ${bankTimeText(entry.createdAt)}`,
       detail: `${verb} ${coinsText(entry.amount)}${statusLabel}${user}`,
       amount: `${sign}${coinsText(entry.amount)}`,
     }));
@@ -677,7 +677,7 @@ function renderDealerSummary(overview) {
     cards.push(bankSummaryCard(
       "За всё время",
       coinsText(allTime.dealerBank ?? 0),
-      `пополнения ${coinsText(allTime.totalDeposits ?? 0)} · выплаты ${coinsText(allTime.totalPayouts ?? 0)}`,
+      `пополнения ${coinsText(allTime.totalDeposits ?? 0)}, выплаты ${coinsText(allTime.totalPayouts ?? 0)}`,
     ));
   }
   dealerSummaryContainer.append(...cards);
@@ -695,7 +695,7 @@ function renderDealerGames(data) {
     const bank = Number(game.gameBank) || 0;
     dealerGamesContainer.append(bankRow({
       title: game.name,
-      detail: `за 24 часа · пополнения ${coinsText(game.gameDeposits)} · выплаты ${coinsText(game.gamePayouts)}`,
+      detail: `за 24 часа, пополнения ${coinsText(game.gameDeposits)}, выплаты ${coinsText(game.gamePayouts)}`,
       amount: coinsText(bank),
       tone: bank < 0 ? "negative" : bank === 0 ? "warning" : "",
     }));
@@ -719,8 +719,8 @@ function renderDealerTransactions(report) {
     const parts = [];
     if (entry.type === "payout") {
       const requested = Number(entry.requestedAmount ?? entry.amount) || 0;
-      if (entry.status === "rejected") parts.push(`запрошено ${coinsText(requested)} · отклонено`);
-      else if (entry.status === "trimmed") parts.push(`запрошено ${coinsText(requested)} · ограничено банком`);
+      if (entry.status === "rejected") parts.push(`запрошено ${coinsText(requested)}, отклонено`);
+      else if (entry.status === "trimmed") parts.push(`запрошено ${coinsText(requested)}, ограничено банком`);
       else parts.push(`выплачено ${coinsText(entry.amount)}`);
     } else if (entry.type === "adjust") {
       parts.push(`${entry.direction === "credit" ? "пополнение" : "изъятие"} ${coinsText(entry.amount)}`);
@@ -736,8 +736,8 @@ function renderDealerTransactions(report) {
     if (entry.note) parts.push(`причина: ${entry.note}`);
     if (entry.userId) parts.push(entry.userId);
     dealerTransactionsContainer.append(bankRow({
-      title: `${dealerGameName(entry.game)} · ${typeLabel} · ${bankTimeText(entry.createdAt)}`,
-      detail: parts.join(" · "),
+      title: `${dealerGameName(entry.game)}, ${typeLabel}, ${bankTimeText(entry.createdAt)}`,
+      detail: parts.join(", "),
       amount: `${sign}${coinsText(entry.amount)}`,
       tone: entry.status === "rejected" ? "negative"
         : entry.status === "trimmed" || entry.type === "adjust" ? "warning" : "",
@@ -760,8 +760,8 @@ function renderDealerPayoutLogs(report) {
         : "банк игры";
     const outcome = paid > 0 ? "выплата ограничена" : "выплата отклонена";
     dealerPayoutLogsContainer.append(bankRow({
-      title: `${dealerGameName(entry.game)} · ${bankTimeText(entry.createdAt)}`,
-      detail: `запрошено ${coinsText(requested)} → выплачено ${coinsText(paid)} · банк игры ${coinsText(entry.availableGameBank)} · банк казино ${coinsText(entry.availableDealerBank)} · режим ${bankModeLabel(entry.mode)} · превышен ${reason} · ${outcome}`,
+      title: `${dealerGameName(entry.game)}, ${bankTimeText(entry.createdAt)}`,
+      detail: `запрошено ${coinsText(requested)} → выплачено ${coinsText(paid)}, банк игры ${coinsText(entry.availableGameBank)}, банк казино ${coinsText(entry.availableDealerBank)}, режим ${bankModeLabel(entry.mode)}, превышен ${reason}, ${outcome}`,
       amount: `−${coinsText(Math.max(0, requested - paid))}`,
       tone: paid > 0 ? "warning" : "negative",
     }));

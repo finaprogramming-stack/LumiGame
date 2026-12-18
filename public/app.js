@@ -9,6 +9,27 @@ const t = (ru, en) => (window.LumiI18n ? window.LumiI18n.t(ru, en) : ru);
 const locale = () => (window.LumiI18n ? window.LumiI18n.locale : "ru-RU");
 const isEnglish = () => Boolean(window.LumiI18n && window.LumiI18n.isEnglish);
 
+/* Иконки берутся из спрайта в index.html: <use href="#i-имя">.
+   iconNode — когда узел нужен в DOM, iconMarkup — когда строка идёт в innerHTML. */
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ICON_NAMES = ["hall", "history", "wallet", "index", "coin", "go", "prev", "next", "shuffle", "close", "exit", "chat", "key",
+  ...["crash", "slots", "roulette", "blackjack", "plinko", "limbo", "hilo", "keno", "dice", "coinflip", "mines", "tower"]];
+const iconName = (name) => (ICON_NAMES.includes(name) ? name : "coinflip");
+
+function iconNode(name, className = "ico") {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", className);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const use = document.createElementNS(SVG_NS, "use");
+  use.setAttribute("href", `#i-${iconName(name)}`);
+  svg.append(use);
+  return svg;
+}
+
+const iconMarkup = (name, className = "ico") =>
+  `<svg class="${className}" aria-hidden="true" focusable="false"><use href="#i-${iconName(name)}"/></svg>`;
+
 
 /* Тексты игр лежат в game-text.js (RU/EN), а здесь — только механика.
    Поля title/category/description/rules/action/optionLabel/options берутся
@@ -203,8 +224,8 @@ function updatePhoneInputState() {
   phoneHint.textContent = input && !valid
     ? validationMessage
     : isEnglish()
-      ? `Code ${country.dialCode} is already set · number: ${expected} digits.`
-      : `Код ${country.dialCode} уже указан · номер: ${expected} цифр.`;
+      ? `Code ${country.dialCode} is already set, number: ${expected} digits.`
+      : `Код ${country.dialCode} уже указан, номер: ${expected} цифр.`;
 }
 
 function setPhoneCountry(iso) {
@@ -421,11 +442,15 @@ function renderCoins(value, { animate = true } = {}) {
     cancelAnimationFrame(coinsAnimationFrame);
     coinsAnimationFrame = null;
   }
+  /* Плашка баланса есть только у вошедшего игрока: гостю она нечего показать. */
+  const pill = document.querySelector("#balance-pill");
   if (!Number.isFinite(target)) {
     displayedCoins = null;
     counter.textContent = "—";
+    if (pill) pill.classList.add("hidden");
     return;
   }
+  if (pill) pill.classList.remove("hidden");
   const from = displayedCoins;
   if (!animate || from === null || Math.abs(target - from) < 0.01) {
     displayedCoins = target;
@@ -481,8 +506,8 @@ function updateMaxBetLabel() {
   const label = document.querySelector('[data-bet-boundary="max"]');
   if (!label) return;
   label.textContent = account
-    ? `MAX · ${Math.min(MAX_WAGER, Math.floor(account.coins)).toLocaleString(locale())}`
-    : t("MAX · БАЛАНС", "MAX · BALANCE");
+    ? `MAX: ${Math.min(MAX_WAGER, Math.floor(account.coins)).toLocaleString(locale())}`
+    : t("MAX: БАЛАНС", "MAX: BALANCE");
 }
 
 /* Кошелёк для гостя: без сессии показываем приглашение, а не пустую страницу
@@ -494,6 +519,8 @@ function updateWalletAccess() {
   const signedIn = Boolean(account);
   guest.classList.toggle("hidden", signedIn);
   body.classList.toggle("hidden", !signedIn);
+  const pill = document.querySelector("#balance-pill");
+  if (pill) pill.classList.toggle("hidden", !signedIn);
 }
 
 function updateBonusPill(bonusCoins) {
@@ -511,18 +538,18 @@ function updateBonusPill(bonusCoins) {
    Настройки шанса убраны из интерфейса целиком. Вместо них игрок
    видит две честные вещи: допустимую ставку и формат конкретного стола. */
 const TABLE_FORMATS = {
-  crash: ["МНОЖИТЕЛЬ · ЖИВОЙ РАУНД", "MULTIPLIER · LIVE ROUND"],
-  slots: ["3 БАРАБАНА · 1 ЛИНИЯ", "3 REELS · 1 LINE"],
-  roulette: ["ЕВРОПЕЙСКОЕ КОЛЕСО · 0–36", "EUROPEAN WHEEL · 0–36"],
-  blackjack: ["6 КОЛОД · ДИЛЕР СТОИТ НА 17", "6 DECKS · DEALER STANDS ON 17"],
-  plinko: ["8 РЯДОВ · ГАЛЬТОНОВА ДОСКА", "8 ROWS · GALTON BOARD"],
-  limbo: ["ЦЕЛЕВОЙ ПОРОГ · ДО 50×", "TARGET THRESHOLD · UP TO 50×"],
-  hilo: ["A → K · РАВНАЯ КАРТА ВОЗВРАЩАЕТ СТАВКУ", "A → K · AN EQUAL CARD PUSHES"],
+  crash: ["МНОЖИТЕЛЬ, ЖИВОЙ РАУНД", "MULTIPLIER, LIVE ROUND"],
+  slots: ["3 БАРАБАНА, 1 ЛИНИЯ", "3 REELS, 1 LINE"],
+  roulette: ["ЕВРОПЕЙСКОЕ КОЛЕСО, 0–36", "EUROPEAN WHEEL, 0–36"],
+  blackjack: ["6 КОЛОД, ДИЛЕР СТОИТ НА 17", "6 DECKS, DEALER STANDS ON 17"],
+  plinko: ["8 РЯДОВ, ГАЛЬТОНОВА ДОСКА", "8 ROWS, GALTON BOARD"],
+  limbo: ["ЦЕЛЕВОЙ ПОРОГ, ДО 50×", "TARGET THRESHOLD, UP TO 50×"],
+  hilo: ["A → K, РАВНАЯ КАРТА ВОЗВРАЩАЕТ СТАВКУ", "A → K, AN EQUAL CARD PUSHES"],
   keno: ["5 ЧИСЕЛ В РОЗЫГРЫШЕ", "5 NUMBERS PER DRAW"],
-  dice: ["3 КУБИКА · СУММА БОЛЬШЕ 10", "3 DICE · TOTAL OVER 10"],
-  coinflip: ["ОДИН БРОСОК · ОРЁЛ ИЛИ РЕШКА", "ONE TOSS · HEADS OR TAILS"],
-  mines: ["24 КЛЕТКИ · 3 МИНЫ", "24 CELLS · 3 MINES"],
-  tower: ["8 ЭТАЖЕЙ · 2 ПЛИТКИ", "8 FLOORS · 2 TILES"],
+  dice: ["3 КУБИКА, СУММА БОЛЬШЕ 10", "3 DICE, TOTAL OVER 10"],
+  coinflip: ["ОДИН БРОСОК, ОРЁЛ ИЛИ РЕШКА", "ONE TOSS, HEADS OR TAILS"],
+  mines: ["ПОЛЕ 5 × 5, МИНЫ 1–24", "5 × 5 FIELD, MINES 1–24"],
+  tower: ["8 ЭТАЖЕЙ, 2 ПЛИТКИ", "8 FLOORS, 2 TILES"],
 };
 
 function updateOddsIndicator(game = activeGame) {
@@ -555,7 +582,7 @@ function clearAccount({ broadcast = true } = {}) {
   playButton.disabled = false;
   updateWalletAccess();
   resetPersonalBets();
-  if (location.hash.startsWith("#/history")) void loadHistory();
+  if (appRoutePath(location.pathname) === "/history") void loadHistory();
   if (broadcast) announceAccountChange();
 }
 
@@ -581,12 +608,12 @@ async function fetchApiJson(endpoint, options) {
   try {
     result = await response.json();
   } catch {
-    const error = new Error(`HTTP ${response.status} · ${t("сервер вернул некорректный ответ", "invalid server response")}`);
+    const error = new Error(`HTTP ${response.status}, ${t("сервер вернул некорректный ответ", "invalid server response")}`);
     error.status = response.status;
     throw error;
   }
   if (!result || typeof result !== "object" || Array.isArray(result)) {
-    const error = new Error(`HTTP ${response.status} · ${t("сервер вернул данные неверного формата", "malformed server payload")}`);
+    const error = new Error(`HTTP ${response.status}, ${t("сервер вернул данные неверного формата", "malformed server payload")}`);
     error.status = response.status;
     throw error;
   }
@@ -620,13 +647,13 @@ async function refreshAccount({ broadcast = true } = {}) {
     }
     if (result.authenticated) {
       updateAccount(result.account, { broadcast });
-      const route = location.hash;
-      if (route.startsWith("#/wallet")) setActiveRoute("wallet");
-      else if (route.startsWith("#/history")) setActiveRoute("history");
-      else if (route === "#/game/mines") void loadMinesState();
-      else if (route === "#/game/tower") void loadTowerState();
-      else if (route === "#/game/crash") void loadCrashState();
-      else if (route === "#/game/blackjack") void loadBlackjackState();
+      const route = appRoutePath(location.pathname);
+      if (route === "/wallet") setActiveRoute("wallet");
+      else if (route === "/history") setActiveRoute("history");
+      else if (route === "/game/mines") void loadMinesState();
+      else if (route === "/game/tower") void loadTowerState();
+      else if (route === "/game/crash") void loadCrashState();
+      else if (route === "/game/blackjack") void loadBlackjackState();
     } else {
       clearAccount({ broadcast });
     }
@@ -646,12 +673,12 @@ function setAuthMode(mode) {
   authMode = mode;
   const registering = mode === "register";
   document.querySelector("#modal-title").textContent = registering
-    ? t("Создай аккаунт и начинай игру.", "Create an account and start playing.")
+    ? t("Создай аккаунт — и садись за стол.", "Create an account and take a seat.")
     : t("С возвращением.", "Welcome back.");
   document.querySelector("#modal-subtitle").textContent = registering
-    ? t("Создай аккаунт и попробуй любую игру — стартовый баланс начислим сразу.", "Create an account and try any game — the starting balance is credited right away.")
-    : t("Введи номер телефона, никнейм и пароль — как при регистрации.", "Enter your phone number and password — the same as when you signed up.");
-  authSubmit.innerHTML = `${registering ? t("Создать аккаунт", "Create account") : t("Войти", "Sign in")} <span>↗</span>`;
+    ? t("Создай аккаунт и попробуй любую игру — стартовый баланс начислим сразу.", "Create an account and try any game: the starting balance is credited right away.")
+    : t("Введи номер телефона, никнейм и пароль — как при регистрации.", "Enter your phone number and password, the same as when you signed up.");
+  authSubmit.innerHTML = `${registering ? t("Создать аккаунт", "Create account") : t("Войти", "Sign in")} ${iconMarkup("go")}`;
   const fullNameField = document.querySelector("#full-name-field");
   const fullNameInput = document.querySelector("#full-name");
   fullNameField.classList.toggle("hidden", !registering);
@@ -663,7 +690,7 @@ function setAuthMode(mode) {
     ? t("Не короче 12 символов", "At least 12 characters")
     : t("Твой пароль", "Your password");
   document.querySelector("#password-hint").textContent = registering
-    ? t("Не короче 12 символов — буквы и цифры.", "At least 12 characters — letters and digits.")
+    ? t("Не короче 12 символов — буквы и цифры.", "At least 12 characters: letters and digits.")
     : t("Пароль от твоего аккаунта.", "The password of your account.");
   authSwitch.innerHTML = registering
     ? t("Уже играешь? <b>Войти</b>", "Already playing? <b>Sign in</b>")
@@ -754,8 +781,9 @@ authForm.addEventListener("submit", async (event) => {
     authForm.reset();
     setPhoneCountry("RU");
     document.querySelector("#profile").focus();
-    if (location.hash.startsWith("#/wallet")) setActiveRoute("wallet");
-    else if (location.hash.startsWith("#/history")) setActiveRoute("history");
+    const routeAfterAuth = appRoutePath(location.pathname);
+    if (routeAfterAuth === "/wallet") setActiveRoute("wallet");
+    else if (routeAfterAuth === "/history") setActiveRoute("history");
   } catch (error) {
     authError.textContent = error.message;
   } finally {
@@ -838,18 +866,18 @@ function renderBoard(game) {
   const initialDice = DICE_INITIAL_VALUES;
   const diceCube = (index) => `<div class="dice-cube" data-die="${index}" data-value="${initialDice[index - 1]}"></div>`;
   const templates = {
-    crash: '<div class="cf-stage" id="crash-stage"><div class="cf-hud"><div class="cf-hud-main"><span class="cf-hud-label"><i></i> ТЕКУЩИЙ ПОЛЁТ</span><strong id="flight-multiplier">1,00×</strong><span class="cf-hud-sub">ЖИВОЙ КОЭФФИЦИЕНТ · АВТО-КЭШАУТ ДО КРАША</span></div><div class="cf-hud-side"><div class="cf-stat"><span>ПИК</span><b id="crash-peak">1,00×</b></div><div class="cf-stat cf-stat-target"><span>ЦЕЛЬ</span><b>50,00×</b></div><div class="cf-stat"><span>В РАУНДЕ</span><b id="crash-players">0</b></div></div></div><div class="cf-window"><span class="cf-screw cf-screw-a" aria-hidden="true"></span><span class="cf-screw cf-screw-b" aria-hidden="true"></span><span class="cf-screw cf-screw-c" aria-hidden="true"></span><span class="cf-screw cf-screw-d" aria-hidden="true"></span><div class="cf-view" id="flight-sky"><canvas class="cf-canvas" id="crash-canvas" aria-hidden="true"></canvas><div class="cf-route"><span>FLIGHT ROUTE</span><b id="crash-phase-badge">01 · ГОТОВ</b></div><div class="cf-scan"></div><div class="cf-vignette" aria-hidden="true"></div><div class="cf-timer" aria-hidden="true"><i id="crash-timer-fill"></i></div></div><div class="cf-tape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="cf-status" id="flight-status">ПРИЁМ СТАВОК · ЖДЁМ СТАРТ</div><div class="cf-history" id="crash-history" aria-label="История последних раундов"><span class="cf-history-empty">История заполнится после первого краша</span></div></div>',
-    slots: '<div class="sl-shell"><div class="sl-topline"><span class="sl-plaque"><i>✦</i> LUCKY <b>SEVEN</b></span><span class="sl-rule">МЕХАНИЧЕСКИЙ АВТОМАТ · 3 БАРАБАНА</span></div><div class="sl-marquee" aria-hidden="true"><span class="sl-bulb"></span><span class="sl-bulb"></span><b>LUMI JACKPOT · 777</b><span class="sl-bulb"></span><span class="sl-bulb"></span></div><div class="sl-cabinet"><span class="sl-rivet sl-rivet-1" aria-hidden="true"></span><span class="sl-rivet sl-rivet-2" aria-hidden="true"></span><span class="sl-rivet sl-rivet-3" aria-hidden="true"></span><span class="sl-rivet sl-rivet-4" aria-hidden="true"></span><div class="sl-rail" aria-hidden="true"><span>ЛИНИЯ</span><b>01</b><i></i><em>ОДНА ЛИНИЯ</em></div><div class="slot-window"><div class="sl-glass" aria-hidden="true"></div><div class="slot-reels" id="slot-reels"><div class="slot-cylinder" data-reel="0"><div class="slot-track"><span>🍒</span><span>7️⃣</span><span>💎</span><span>🔔</span><span>🍋</span></div></div><div class="slot-cylinder" data-reel="1"><div class="slot-track"><span>7️⃣</span><span>🍇</span><span>💎</span><span>🍒</span><span>🔔</span></div></div><div class="slot-cylinder" data-reel="2"><div class="slot-track"><span>💎</span><span>🍋</span><span>🍒</span><span>7️⃣</span><span>🔔</span></div></div></div><span class="sl-payline" aria-hidden="true"><i></i></span></div><div class="sl-rail sl-rail-right" aria-hidden="true"><span>МАКС</span><b>×37</b><i></i><em>7 · 7 · 7</em></div></div><div class="sl-meters"><div class="sl-meter" title="Размер ставки в этом спине"><span>СТАВКА</span><b id="slot-stake">50</b></div><div class="sl-meter" title="Выплата за последний спин"><span>ВЫПЛАТА</span><b id="slot-win">—</b></div><div class="sl-meter" title="Номер спина на этом автомате"><span>СПИН</span><b id="slot-spin">00</b></div></div><div class="slot-bottomline"><div class="slot-result" id="slot-payline" aria-live="polite">Готово к запуску</div><div class="slot-payouts"><span><i>🍒🍒🍒</i><b>15×</b></span><span><i>💎💎💎</i><b>22×</b></span><span><i>7️⃣7️⃣7️⃣</i><b>37×</b></span><span><i>Любая пара</i><b>Возврат</b></span></div><div class="sl-personal pb-panel" data-personal-bets="slots" aria-label="Мои ставки" data-en-aria="My bets"><div class="pb-head"><span data-en="My bets">Мои ставки</span><b id="personal-bets-slots-count">00</b></div><ol class="pb-list" id="personal-bets-slots"><li class="pb-empty" data-en="Start the reels — your spin lands here">Запусти барабаны — спин появится здесь</li></ol></div></div><div class="sl-tray" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>LUMI · ATELIER</b></div></div>',
-    roulette: '<div class="rl-stage" id="roulette-stage"><div class="rl-wheel-col"><div class="rl-wheel-wrap"><div class="rl-pointer" aria-hidden="true"><span></span></div><div class="rl-wheel" id="roulette-wheel"><div class="rl-ring" id="roulette-ring"></div><div class="rl-frets" aria-hidden="true"></div><div class="rl-bowl" aria-hidden="true"></div><div class="rl-pockets" id="roulette-pockets"></div><div class="rl-turret" aria-hidden="true"><b>L</b></div><div class="rl-gloss" aria-hidden="true"></div></div><div class="rl-ball" id="roulette-ball" aria-hidden="true"></div></div><div class="rl-wheel-meta"><span class="rl-meta-chip rl-meta-live"><i></i><span>LIVE WHEEL</span></span><span class="rl-meta-chip rl-meta-wheel"><b>EUROPEAN</b><span>0–36</span></span></div></div><div class="rl-side"><div class="rl-result-card" id="roulette-result-card"><div class="rl-result-caption">ПОСЛЕДНИЙ РЕЗУЛЬТАТ</div><div class="rl-result-body"><div class="roulette-outcome" id="roulette-outcome">?</div><div class="rl-result-info"><b id="roulette-outcome-label">ОЖИДАНИЕ</b><span id="roulette-outcome-color">Брось ставку и крути</span></div></div></div><div class="rl-history-block"><div class="rl-result-caption">ИСТОРИЯ</div><div class="rl-history" id="roulette-history"><span class="rl-history-empty">ПОКА ПУСТО</span></div></div><ul class="rl-spec" aria-label="Параметры стола"><li><span>ЛУНОК</span><b>37</b></li><li><span>ВНЕШНИЕ СТАВКИ</span><b>1:1</b></li><li><span>ЧИСЛО</span><b>35:1</b></li></ul><div class="rl-legend"><span class="rl-legend-item rl-red"><i></i>КРАСНОЕ · 18 ЧИСЕЛ</span><span class="rl-legend-item rl-black"><i></i>ЧЁРНОЕ · 18 ЧИСЕЛ</span><span class="rl-legend-item rl-zero"><i></i>ЗЕРО · 1 ЧИСЛО</span></div><div class="rl-payout-note">Выплата 1:1 на цвет и чётность. Точное число платит 35:1. Зеро забирает внешние ставки.</div></div><aside class="rl-personal pb-panel" data-personal-bets="roulette" aria-label="Мои ставки" data-en-aria="My bets"><div class="pb-head"><span data-en="My bets">Мои ставки</span><b id="personal-bets-roulette-count">00</b></div><ol class="pb-list" id="personal-bets-roulette"><li class="pb-empty" data-en="Spin the wheel — your bet lands here">Крути колесо — ставка появится здесь</li></ol><p class="pb-foot" data-en="Personal log · your bets only">Личный журнал · только твои ставки</p></aside></div>',
-    blackjack: `<div class="bj-shell"><div class="bj-table"><div class="bj-topline"><span class="bj-plaque">BLACKJACK ПЛАТИТ 3 : 2</span><span class="bj-rule">6 КОЛОД · ДИЛЕР СТОИТ НА 17</span></div><div class="bj-zone bj-dealer-zone"><div class="blackjack-hand bj-dealer"><div class="hand-title"><span>ДИЛЕР</span><b id="dealer-score">?</b></div><div class="cards-row" id="dealer-cards"><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span></div></div></div><div class="bj-mark" aria-hidden="true"><span>LUMI</span><b>21</b><i>BLACKJACK</i></div><div class="bj-zone bj-player-zone"><div class="blackjack-hand bj-player"><div class="hand-title"><span>ТВОИ КАРТЫ</span><b id="player-score">?</b></div><div class="cards-row" id="player-cards"><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span></div></div></div><div class="blackjack-actions"><button class="button button-primary bj-hit" id="blackjack-hit" type="button" disabled>Взять карту</button><button class="button button-quiet" id="blackjack-stand" type="button" disabled>Остановиться</button></div><div class="bj-betline" aria-hidden="true"><span>СТАВКА</span><span>STRATEGY 21</span><span>ВЫПЛАТА 3:2</span></div></div><aside class="blackjack-card-guide"><header><b>ПРАВИЛА СТОЛА</b><span>6 КОЛОД</span></header><dl class="bj-paytable"><div><dt>БЛЭКДЖЕК</dt><dd>3 : 2</dd></div><div><dt>ПОБЕДА</dt><dd>1 : 1</dd></div><div><dt>НИЧЬЯ</dt><dd>возврат</dd></div></dl><ul class="bj-hints"><li>2–10 <i>по номиналу</i></li><li>J · Q · K <i>10 очков</i></li><li>A <i>1 или 11</i></li></ul><small>Дилер добирает до 17 и останавливается. Перебор забирает ставку.</small></aside></div>`,
-    plinko: '<div class="pk-shell"><div class="pk-topline"><span class="pk-plaque"><i></i> PLINKO · ДОСКА ГАЛЬТОНА</span><span class="pk-rule">КЛИК ПО ДОСКЕ ЗАДАЁТ СТАРТ</span></div><div class="pk-cabinet"><div class="pk-bezel" aria-hidden="true"><i></i><i></i><i></i></div><div class="plinko-board" id="plinko-board"></div><div class="plinko-buckets" id="plinko-buckets" aria-label="Выплаты корзин"></div><div class="pk-glass" aria-hidden="true"></div></div><div class="pk-foot"><p class="plinko-help">Нажми на доску, чтобы выбрать стартовую точку. Каждый отскок определяется отдельно.</p></div></div>',
-    limbo: `<div class="lb-shell" id="limbo-stage"><div class="lb-topline"><span class="lb-plaque">LIMBO · ЦЕЛЕВОЙ ПОРОГ</span><b id="limbo-target-display">${formatMultiplierText(games.limbo.initial)}</b></div><div class="lb-shaft"><div class="lb-ladder" aria-hidden="true">${limboScaleTicks()}</div><div class="lb-chamber"><i class="lb-column" aria-hidden="true"></i><i class="lb-column-fill" id="limbo-meter-fill" aria-hidden="true"></i><i class="lb-lift" id="limbo-lift" aria-hidden="true"><span></span></i><div class="lb-scrim" aria-hidden="true"></div><div class="lb-gate" id="limbo-meter-marker" aria-hidden="true" style="bottom: ${limboScalePercent(games.limbo.initial).toFixed(2)}%"><span>ЦЕЛЬ</span><b>${formatMultiplierText(games.limbo.initial)}</b></div><div class="limbo-core"><span>СЛУЧАЙНЫЙ РЕЗУЛЬТАТ</span><strong id="limbo-result">${formatMultiplierText(1)}</strong><i id="limbo-result-status">ОЖИДАЕТ СТАРТА</i></div></div></div><p class="limbo-footnote">Достигни или превзойди цель, чтобы получить выплату</p></div>`,
-    hilo: '<div class="hl-shell"><div class="hl-topline"><span class="hl-plaque">HI-LO</span><span class="hl-rule">A → K · ОДИНАКОВАЯ КАРТА ВОЗВРАЩАЕТ СТАВКУ</span></div><div class="hilo-stage"><div class="hilo-card-group"><div class="hilo-label">ОТКРЫТАЯ КАРТА</div><div class="hilo-card" id="hilo-card"><span id="hilo-rank">?</span><i id="hilo-suit">✦</i><small>ТЕКУЩАЯ</small></div></div><div class="hilo-direction" aria-hidden="true">↗<span>?</span></div><div class="hilo-card-group"><div class="hilo-next-label">СЛЕДУЮЩАЯ</div><div class="hilo-card hilo-next" id="hilo-next"><span id="hilo-next-rank">?</span><i id="hilo-next-suit">?</i><small>СКРЫТА</small></div></div></div><div class="hl-shoe" aria-hidden="true"><span></span><span></span><span></span></div><ul class="hl-foot"><li><span>КОЛОДА</span><b>52</b></li><li><span>РАВНАЯ КАРТА</span><b>ВОЗВРАТ</b></li><li><span>КАРТА ВЫХОДИТ</span><b>ИЗ КОЛОДЫ</b></li></ul></div>',
-    keno: '<div class="kn-shell"><div class="kn-topline"><span class="kn-plaque"><i></i> KENO · РОЗЫГРЫШ</span><b id="keno-hit-count" aria-live="polite" aria-atomic="true">0 / 3</b></div><div class="keno-number-grid" id="keno-number-grid" role="group" aria-label="Игровые числа Кено"></div><div class="kn-payhead"><span>ТАБЛИЦА ВЫПЛАТ</span><small>МНОЖИТЕЛЬ К СТАВКЕ</small></div><div class="keno-payouts" id="keno-payouts"></div><div class="kn-draw"><div class="keno-draw-caption">5 РАЗНЫХ ЧИСЕЛ В РОЗЫГРЫШЕ</div><div class="keno-draw-row" id="keno-draw-row"><span>ОТМЕТЬ ЧИСЛА И ЗАПУСТИ РОЗЫГРЫШ</span></div></div></div>',
-    dice: `<div class="dc-shell" id="dice-stage"><div class="dc-topline"><span class="dc-plaque"><i></i> CRAPS · 3 КУБИКА</span><b id="dice-throw">THROW 01</b></div><div class="dice-table"><div class="dice-glow" aria-hidden="true"></div><div class="dc-rail" aria-hidden="true"></div><div class="dice-cage" id="dice-cage">${[1, 2, 3].map(diceCube).join("")}</div><div class="dice-total-card"><span>СУММА БРОСКА</span><b class="dice-score" id="dice-score">—</b></div></div><div class="dc-baseline" aria-hidden="true"><span>3</span><span>10</span><span>18</span></div><div class="dice-caption">ТРИ ОБЪЁМНЫХ КУБИКА · ПОРОГ 10</div></div><ul class="dc-foot"><li><span>КУБИКОВ</span><b>3</b></li><li><span>ГРАНИ</span><b>1–6</b></li><li><span>СУММА</span><b>3–18</b></li></ul>`,
-    coinflip: '<div class="cn-shell"><div class="cn-topline"><span class="cn-plaque"><i></i> HEADS OR TAILS</span><span class="cn-rule">СОВПАДЕНИЕ ПЛАТИТ 1,98×</span></div><div class="cn-stage coin-stage"><div class="cn-halo" aria-hidden="true"></div><div class="cn-tray" aria-hidden="true"></div><div class="cn-coin-shadow" aria-hidden="true"></div><div class="coin-spinner" id="coin-spinner" data-face="heads"><div class="coin-face coin-face-front"><span class="coin-rim" aria-hidden="true"></span><strong id="coin-label">ОРЁЛ</strong><em>LUMI</em></div><div class="coin-face coin-face-back"><span class="coin-rim" aria-hidden="true"></span><strong>РЕШКА</strong><em>LUMI</em></div><span class="coin-edge" aria-hidden="true"></span></div></div><div class="cn-plate"><span class="coin-caption" id="coin-caption">ОРЁЛ ИЛИ РЕШКА</span><small>МОНЕТА · ОДИН БРОСОК</small></div><ul class="cn-foot"><li><span>ГРАНЕЙ</span><b>2</b></li><li><span>ВЫПЛАТА</span><b>1,98×</b></li><li><span>БРОСКОВ</span><b>1</b></li></ul></div>',
+    crash: '<div class="cf-stage" id="crash-stage"><div class="cf-hud"><div class="cf-hud-main"><span class="cf-hud-label"><i></i> ТЕКУЩИЙ ПОЛЁТ</span><strong id="flight-multiplier">1,00×</strong><span class="cf-hud-sub">ЖИВОЙ КОЭФФИЦИЕНТ, АВТО-КЭШАУТ ДО КРАША</span></div><div class="cf-hud-side"><div class="cf-stat"><span>ПИК</span><b id="crash-peak">1,00×</b></div><div class="cf-stat cf-stat-target"><span>ЦЕЛЬ</span><b>50,00×</b></div><div class="cf-stat"><span>В РАУНДЕ</span><b id="crash-players">0</b></div></div></div><div class="cf-window"><span class="cf-screw cf-screw-a" aria-hidden="true"></span><span class="cf-screw cf-screw-b" aria-hidden="true"></span><span class="cf-screw cf-screw-c" aria-hidden="true"></span><span class="cf-screw cf-screw-d" aria-hidden="true"></span><div class="cf-view" id="flight-sky"><canvas class="cf-canvas" id="crash-canvas" aria-hidden="true"></canvas><div class="cf-route"><span>FLIGHT ROUTE</span><b id="crash-phase-badge">01, ГОТОВ</b></div><div class="cf-scan"></div><div class="cf-vignette" aria-hidden="true"></div><div class="cf-timer" aria-hidden="true"><i id="crash-timer-fill"></i></div></div><div class="cf-tape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="cf-status" id="flight-status">ПРИЁМ СТАВОК, ЖДЁМ СТАРТ</div><div class="cf-history" id="crash-history" aria-label="История последних раундов"><span class="cf-history-empty">История заполнится после первого краша</span></div></div>',
+    slots: '<div class="sl-shell"><div class="sl-topline"><span class="sl-plaque">LUCKY <b>SEVEN</b></span><span class="sl-rule">МЕХАНИЧЕСКИЙ АВТОМАТ, 3 БАРАБАНА</span></div><div class="sl-marquee" aria-hidden="true"><span class="sl-bulb"></span><span class="sl-bulb"></span><b>LUMI JACKPOT, 777</b><span class="sl-bulb"></span><span class="sl-bulb"></span></div><div class="sl-cabinet"><span class="sl-rivet sl-rivet-1" aria-hidden="true"></span><span class="sl-rivet sl-rivet-2" aria-hidden="true"></span><span class="sl-rivet sl-rivet-3" aria-hidden="true"></span><span class="sl-rivet sl-rivet-4" aria-hidden="true"></span><div class="sl-rail" aria-hidden="true"><span>ЛИНИЯ</span><b>01</b><i></i><em>ОДНА ЛИНИЯ</em></div><div class="slot-window"><div class="sl-glass" aria-hidden="true"></div><div class="slot-reels" id="slot-reels"><div class="slot-cylinder" data-reel="0"><div class="slot-track"><span>★</span><span>7</span><span>◆</span><span>♠</span><span>♣</span></div></div><div class="slot-cylinder" data-reel="1"><div class="slot-track"><span>7</span><span>♦</span><span>◆</span><span>★</span><span>♠</span></div></div><div class="slot-cylinder" data-reel="2"><div class="slot-track"><span>◆</span><span>♣</span><span>★</span><span>7</span><span>♠</span></div></div></div><span class="sl-payline" aria-hidden="true"><i></i></span></div><div class="sl-rail sl-rail-right" aria-hidden="true"><span>МАКС</span><b>×37</b><i></i><em>7, 7, 7</em></div></div><div class="sl-meters"><div class="sl-meter" title="Размер ставки в этом спине"><span>СТАВКА</span><b id="slot-stake">50</b></div><div class="sl-meter" title="Выплата за последний спин"><span>ВЫПЛАТА</span><b id="slot-win">—</b></div><div class="sl-meter" title="Номер спина на этом автомате"><span>СПИН</span><b id="slot-spin">00</b></div></div><div class="slot-bottomline"><div class="slot-result" id="slot-payline" aria-live="polite">Готово к запуску</div><div class="slot-payouts"><span><i>★★★</i><b>15×</b></span><span><i>◆◆◆</i><b>22×</b></span><span><i>777</i><b>37×</b></span><span><i>Любая пара</i><b>Возврат</b></span></div><div class="sl-personal pb-panel" data-personal-bets="slots" aria-label="Мои ставки" data-en-aria="My bets"><div class="pb-head"><span data-en="My bets">Мои ставки</span><b id="personal-bets-slots-count">00</b></div><ol class="pb-list" id="personal-bets-slots"><li class="pb-empty" data-en="Start the reels: your spin lands here">Запусти барабаны — спин появится здесь</li></ol></div></div><div class="sl-tray" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>LUMI, ATELIER</b></div></div>',
+    roulette: '<div class="rl-stage" id="roulette-stage"><div class="rl-wheel-col"><div class="rl-wheel-wrap"><div class="rl-pointer" aria-hidden="true"><span></span></div><div class="rl-wheel" id="roulette-wheel"><div class="rl-ring" id="roulette-ring"></div><div class="rl-frets" aria-hidden="true"></div><div class="rl-bowl" aria-hidden="true"></div><div class="rl-pockets" id="roulette-pockets"></div><div class="rl-turret" aria-hidden="true"><b>L</b></div><div class="rl-gloss" aria-hidden="true"></div></div><div class="rl-ball" id="roulette-ball" aria-hidden="true"></div></div><div class="rl-wheel-meta"><span class="rl-meta-chip rl-meta-live"><i></i><span>LIVE WHEEL</span></span><span class="rl-meta-chip rl-meta-wheel"><b>EUROPEAN</b><span>0–36</span></span></div></div><div class="rl-side"><div class="rl-result-card" id="roulette-result-card"><div class="rl-result-caption">ПОСЛЕДНИЙ РЕЗУЛЬТАТ</div><div class="rl-result-body"><div class="roulette-outcome" id="roulette-outcome">?</div><div class="rl-result-info"><b id="roulette-outcome-label">ОЖИДАНИЕ</b><span id="roulette-outcome-color">Брось ставку и крути</span></div></div></div><div class="rl-history-block"><div class="rl-result-caption">ИСТОРИЯ</div><div class="rl-history" id="roulette-history"><span class="rl-history-empty">ПОКА ПУСТО</span></div></div><ul class="rl-spec" aria-label="Параметры стола"><li><span>ЛУНОК</span><b>37</b></li><li><span>ВНЕШНИЕ СТАВКИ</span><b>1:1</b></li><li><span>ЧИСЛО</span><b>35:1</b></li></ul><div class="rl-legend"><span class="rl-legend-item rl-red"><i></i>КРАСНОЕ, 18 ЧИСЕЛ</span><span class="rl-legend-item rl-black"><i></i>ЧЁРНОЕ, 18 ЧИСЕЛ</span><span class="rl-legend-item rl-zero"><i></i>ЗЕРО, 1 ЧИСЛО</span></div><div class="rl-payout-note">Выплата 1:1 на цвет и чётность. Точное число платит 35:1. Зеро забирает внешние ставки.</div></div><aside class="rl-personal pb-panel" data-personal-bets="roulette" aria-label="Мои ставки" data-en-aria="My bets"><div class="pb-head"><span data-en="My bets">Мои ставки</span><b id="personal-bets-roulette-count">00</b></div><ol class="pb-list" id="personal-bets-roulette"><li class="pb-empty" data-en="Spin the wheel: your bet lands here">Крути колесо — ставка появится здесь</li></ol><p class="pb-foot" data-en="Personal log, your bets only">Личный журнал, только твои ставки</p></aside></div>',
+    blackjack: `<div class="bj-shell"><div class="bj-table"><div class="bj-topline"><span class="bj-plaque">BLACKJACK ПЛАТИТ 3 : 2</span><span class="bj-rule">6 КОЛОД, ДИЛЕР СТОИТ НА 17</span></div><div class="bj-zone bj-dealer-zone"><div class="blackjack-hand bj-dealer"><div class="hand-title"><span>ДИЛЕР</span><b id="dealer-score">?</b></div><div class="cards-row" id="dealer-cards"><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span></div></div></div><div class="bj-mark" aria-hidden="true"><span>LUMI</span><b>21</b><i>BLACKJACK</i></div><div class="bj-zone bj-player-zone"><div class="blackjack-hand bj-player"><div class="hand-title"><span>ТВОИ КАРТЫ</span><b id="player-score">?</b></div><div class="cards-row" id="player-cards"><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span><span class="result-card card-back bj-placeholder"><span class="bj-back"></span></span></div></div></div><div class="blackjack-actions"><button class="button button-primary bj-hit" id="blackjack-hit" type="button" disabled>Взять карту</button><button class="button button-quiet" id="blackjack-stand" type="button" disabled>Остановиться</button></div><div class="bj-betline" aria-hidden="true"><span>СТАВКА</span><span>STRATEGY 21</span><span>ВЫПЛАТА 3:2</span></div></div><aside class="blackjack-card-guide"><header><b>ПРАВИЛА СТОЛА</b><span>6 КОЛОД</span></header><dl class="bj-paytable"><div><dt>БЛЭКДЖЕК</dt><dd>3 : 2</dd></div><div><dt>ПОБЕДА</dt><dd>1 : 1</dd></div><div><dt>НИЧЬЯ</dt><dd>возврат</dd></div></dl><ul class="bj-hints"><li>2–10 <i>по номиналу</i></li><li>J, Q, K <i>10 очков</i></li><li>A <i>1 или 11</i></li></ul><small>Дилер добирает до 17 и останавливается. Перебор забирает ставку.</small></aside></div>`,
+    plinko: '<div class="pk-shell"><div class="pk-topline"><span class="pk-plaque"><i></i> PLINKO, ДОСКА ГАЛЬТОНА</span><span class="pk-rule">КЛИК ПО ДОСКЕ ЗАДАЁТ СТАРТ</span></div><div class="pk-cabinet"><div class="pk-bezel" aria-hidden="true"><i></i><i></i><i></i></div><div class="plinko-board" id="plinko-board"></div><div class="plinko-buckets" id="plinko-buckets" aria-label="Выплаты корзин"></div><div class="pk-glass" aria-hidden="true"></div></div><div class="pk-foot"><p class="plinko-help">Нажми на доску, чтобы выбрать стартовую точку. Каждый отскок определяется отдельно.</p></div></div>',
+    limbo: `<div class="lb-shell" id="limbo-stage"><div class="lb-topline"><span class="lb-plaque">LIMBO, ЦЕЛЕВОЙ ПОРОГ</span><b id="limbo-target-display">${formatMultiplierText(games.limbo.initial)}</b></div><div class="lb-shaft"><div class="lb-ladder" aria-hidden="true">${limboScaleTicks()}</div><div class="lb-chamber"><i class="lb-column" aria-hidden="true"></i><i class="lb-column-fill" id="limbo-meter-fill" aria-hidden="true"></i><i class="lb-lift" id="limbo-lift" aria-hidden="true"><span></span></i><div class="lb-scrim" aria-hidden="true"></div><div class="lb-gate" id="limbo-meter-marker" aria-hidden="true" style="bottom: ${limboScalePercent(games.limbo.initial).toFixed(2)}%"><span>ЦЕЛЬ</span><b>${formatMultiplierText(games.limbo.initial)}</b></div><div class="limbo-core"><span>СЛУЧАЙНЫЙ РЕЗУЛЬТАТ</span><strong id="limbo-result">${formatMultiplierText(1)}</strong><i id="limbo-result-status">ОЖИДАЕТ СТАРТА</i></div></div></div><p class="limbo-footnote">Достигни или превзойди цель, чтобы получить выплату</p></div>`,
+    hilo: '<div class="hl-shell"><div class="hl-topline"><span class="hl-plaque">HI-LO</span><span class="hl-rule">A → K, ОДИНАКОВАЯ КАРТА ВОЗВРАЩАЕТ СТАВКУ</span></div><div class="hilo-stage"><div class="hilo-card-group"><div class="hilo-label">ОТКРЫТАЯ КАРТА</div><div class="hilo-card" id="hilo-card"><span id="hilo-rank">?</span><i id="hilo-suit" aria-hidden="true"></i><small>ТЕКУЩАЯ</small></div></div><div class="hilo-direction" aria-hidden="true">↗<span>?</span></div><div class="hilo-card-group"><div class="hilo-next-label">СЛЕДУЮЩАЯ</div><div class="hilo-card hilo-next" id="hilo-next"><span id="hilo-next-rank">?</span><i id="hilo-next-suit">?</i><small>СКРЫТА</small></div></div></div><div class="hl-shoe" aria-hidden="true"><span></span><span></span><span></span></div><ul class="hl-foot"><li><span>КОЛОДА</span><b>52</b></li><li><span>РАВНАЯ КАРТА</span><b>ВОЗВРАТ</b></li><li><span>КАРТА ВЫХОДИТ</span><b>ИЗ КОЛОДЫ</b></li></ul></div>',
+    keno: '<div class="kn-shell"><div class="kn-topline"><span class="kn-plaque"><i></i> KENO, РОЗЫГРЫШ</span><b id="keno-hit-count" aria-live="polite" aria-atomic="true">0 / 3</b></div><div class="keno-number-grid" id="keno-number-grid" role="group" aria-label="Игровые числа Кено"></div><div class="kn-payhead"><span>ТАБЛИЦА ВЫПЛАТ</span><small>МНОЖИТЕЛЬ К СТАВКЕ</small></div><div class="keno-payouts" id="keno-payouts"></div><div class="kn-draw"><div class="keno-draw-caption">5 РАЗНЫХ ЧИСЕЛ В РОЗЫГРЫШЕ</div><div class="keno-draw-row" id="keno-draw-row"><span>ОТМЕТЬ ЧИСЛА И ЗАПУСТИ РОЗЫГРЫШ</span></div></div></div>',
+    dice: `<div class="dc-shell" id="dice-stage"><div class="dc-topline"><span class="dc-plaque"><i></i> CRAPS, 3 КУБИКА</span><b id="dice-throw">THROW 01</b></div><div class="dice-table"><div class="dice-glow" aria-hidden="true"></div><div class="dc-rail" aria-hidden="true"></div><div class="dice-cage" id="dice-cage">${[1, 2, 3].map(diceCube).join("")}</div><div class="dice-total-card"><span>СУММА БРОСКА</span><b class="dice-score" id="dice-score">—</b></div></div><div class="dc-baseline" aria-hidden="true"><span>3</span><span>10</span><span>18</span></div><div class="dice-caption">ТРИ ОБЪЁМНЫХ КУБИКА, ПОРОГ 10</div></div><ul class="dc-foot"><li><span>КУБИКОВ</span><b>3</b></li><li><span>ГРАНИ</span><b>1–6</b></li><li><span>СУММА</span><b>3–18</b></li></ul>`,
+    coinflip: '<div class="cn-shell"><div class="cn-topline"><span class="cn-plaque"><i></i> HEADS OR TAILS</span><span class="cn-rule">СОВПАДЕНИЕ ПЛАТИТ 1,98×</span></div><div class="cn-stage coin-stage"><div class="cn-halo" aria-hidden="true"></div><div class="cn-tray" aria-hidden="true"></div><div class="cn-coin-shadow" aria-hidden="true"></div><div class="coin-spinner" id="coin-spinner" data-face="heads"><div class="coin-face coin-face-front"><span class="coin-rim" aria-hidden="true"></span><strong id="coin-label">ОРЁЛ</strong><em>LUMI</em></div><div class="coin-face coin-face-back"><span class="coin-rim" aria-hidden="true"></span><strong>РЕШКА</strong><em>LUMI</em></div><span class="coin-edge" aria-hidden="true"></span></div></div><div class="cn-plate"><span class="coin-caption" id="coin-caption">ОРЁЛ ИЛИ РЕШКА</span><small>МОНЕТА, ОДИН БРОСОК</small></div><ul class="cn-foot"><li><span>ГРАНЕЙ</span><b>2</b></li><li><span>ВЫПЛАТА</span><b>1,98×</b></li><li><span>БРОСКОВ</span><b>1</b></li></ul></div>',
     mines: `<div class="mn-layout"><div class="mines-stage"><div class="mn-topline"><span class="mn-plaque"><i></i> ЗОЛОТОЙ ПРИИСК</span><div class="mines-status"><span id="mines-opened">0/${MINES_BOARD_SIZE} КЛЕТОК</span><b id="mines-multiplier">1,00×</b></div></div><div class="mines-grid" id="mines-grid" role="group" aria-label="Поле мин ${MINES_BOARD_ROWS} на ${MINES_BOARD_COLUMNS}"></div><div class="mn-actions"><button class="button button-quiet mines-random" id="mines-random" type="button" disabled>Открыть случайную клетку</button><button class="button button-primary mines-cashout" id="mines-cashout" type="button" disabled>Сначала открой клетку</button></div></div><aside class="mines-ladder" aria-label="Лестница выплат"><header class="mines-ladder-heading"><div><span class="mines-ladder-kicker">ЛЕСТНИЦА ВЫПЛАТ</span><strong id="mines-ladder-setup"></strong></div><b id="mines-ladder-multiplier">1,00×</b></header><div class="mines-ladder-columns"><span>ХОД</span><span>МНОЖИТЕЛЬ</span><span>ВЫПЛАТА</span></div><ol class="mines-ladder-steps" id="mines-ladder-steps" aria-label="Расчёт выплаты по ходам" aria-live="polite"></ol><p class="mines-ladder-note" id="mines-ladder-note" aria-live="polite"></p></aside><aside class="mines-activity" aria-label="Ставки и результаты других игроков"><header class="mines-activity-heading"><div><span class="mines-activity-kicker"><i></i> ТРАНСЛЯЦИЯ</span><strong>Ставки игроков</strong></div><b id="mines-activity-count" aria-live="polite">0</b></header><p class="mines-activity-caption">АКТИВНЫЕ РАУНДЫ И НЕДАВНИЕ РЕЗУЛЬТАТЫ</p><ol class="mines-activity-list" id="mines-activity-list" aria-label="Недавние ставки и результаты игроков"></ol></aside></div>`,
-    tower: '<div class="tw-shell"><div class="tw-topline"><span class="tw-plaque"><i></i> TOWER · 8 ЭТАЖЕЙ</span><span class="tw-rule">2 ПЛИТКИ · ЛОВУШКА НА КАЖДОМ ЭТАЖЕ</span></div><div class="tw-body"><div class="tw-tower-col"><div class="tw-crown" aria-hidden="true"><i></i><b>✦</b><i></i></div><div class="tower-stage"><div class="tower-info"><span id="tower-level">ВЫБЕРИ ОДНУ ИЗ ДВУХ ПЛИТОК</span><b id="tower-multiplier">1,00×</b></div><div class="tower-grid" id="tower-grid" role="group" aria-label="Восемь этажей башни, по две плитки"></div></div></div><aside class="tower-panel" aria-label="Башня: лестница выплат и управление"><div class="tower-ladder-head"><span>ЛЕСТНИЦА ВЫПЛАТ</span><small>МНОЖИТЕЛЬ ЗА ЭТАЖ</small></div><ol class="tower-ladder" id="tower-ladder" aria-live="polite"></ol><div class="tower-controls"><button class="button button-quiet tower-random" id="tower-random" type="button" disabled>Случайная плитка</button><button class="button button-primary tower-cashout" id="tower-cashout" type="button" disabled>Сначала открой безопасную плитку</button></div><div class="tower-status" id="tower-status">Начни раунд и сам выбирай плитку на каждом этаже.</div></aside></div></div>',
+    tower: '<div class="tw-shell"><div class="tw-topline"><span class="tw-plaque"><i></i> TOWER, 8 ЭТАЖЕЙ</span><span class="tw-rule">2 ПЛИТКИ, ЛОВУШКА НА КАЖДОМ ЭТАЖЕ</span></div><div class="tw-body"><div class="tw-tower-col"><div class="tower-stage"><div class="tower-info"><span id="tower-level">ВЫБЕРИ ОДНУ ИЗ ДВУХ ПЛИТОК</span><b id="tower-multiplier">1,00×</b></div><div class="tower-grid" id="tower-grid" role="group" aria-label="Восемь этажей башни, по две плитки"></div></div></div><aside class="tower-panel" aria-label="Башня: лестница выплат и управление"><div class="tower-ladder-head"><span>ЛЕСТНИЦА ВЫПЛАТ</span><small>МНОЖИТЕЛЬ ЗА ЭТАЖ</small></div><ol class="tower-ladder" id="tower-ladder" aria-live="polite"></ol><div class="tower-controls"><button class="button button-quiet tower-random" id="tower-random" type="button" disabled>Случайная плитка</button><button class="button button-primary tower-cashout" id="tower-cashout" type="button" disabled>Сначала открой безопасную плитку</button></div><div class="tower-status" id="tower-status">Начни раунд и сам выбирай плитку на каждом этаже.</div></aside></div></div>',
   };
   board.innerHTML = templates[game];
   if (window.LumiI18n) window.LumiI18n.localizeTree(board);
@@ -872,23 +900,9 @@ function renderBoard(game) {
   document.querySelector("#game-rules").textContent = games[game].rules;
 }
 
-function renderCoveredMineCell(cell, index) {
-  const gems = ["◆", "◈", "◇", "⬥"];
-  const gem = document.createElement("span");
-  gem.className = "mine-cover-gem";
-  gem.setAttribute("aria-hidden", "true");
-  gem.textContent = gems[index % gems.length];
-  gem.style.setProperty("--gem-size", `${19 + index % 4 * 4}px`);
-  gem.style.setProperty("--gem-angle", `${(index * 37) % 53 - 26}deg`);
-
-  const mine = document.createElement("span");
-  mine.className = "mine-cover-charm";
-  mine.setAttribute("aria-hidden", "true");
-  mine.textContent = "✹";
-  mine.style.setProperty("--mine-angle", `${(index * 29) % 61 - 30}deg`);
-  mine.style.setProperty("--mine-size", `${9 + index % 3 * 2}px`);
-
-  cell.replaceChildren(gem, mine);
+/* Закрытая клетка мин: состояние читается по рамке и aria-label, без декоративных символов. */
+function renderCoveredMineCell(cell) {
+  cell.replaceChildren();
 }
 
 function minesMultiplierForLadder(mineCount, safePicks, boardSize) {
@@ -950,19 +964,19 @@ function renderMinesActivity(items, error = null) {
     const wagerLine = document.createElement("div");
     wagerLine.className = "mines-activity-wager";
     const mineLabel = item.mineCount === 1 ? "мина" : item.mineCount < 5 ? "мины" : "мин";
-    wagerLine.textContent = `Ставка ${formatMinesCoins(item.wager)} · ${item.mineCount} ${mineLabel}`;
+    wagerLine.textContent = `Ставка ${formatMinesCoins(item.wager)}, ${item.mineCount} ${mineLabel}`;
 
     const resultLine = document.createElement("div");
     resultLine.className = "mines-activity-result";
     const progress = document.createElement("span");
     if (item.status === "active") {
       progress.textContent = item.safePicks
-        ? `Ход ${item.safePicks} · ${formatMultiplierText(item.multiplier)}`
+        ? `Ход ${item.safePicks}, ${formatMultiplierText(item.multiplier)}`
         : "Ожидает первый выбор";
     } else if (item.status === "mine") {
       progress.textContent = `Мина на ходе ${item.safePicks + 1}`;
     } else if (item.status === "won") {
-      progress.textContent = `Поле пройдено · ${formatMultiplierText(item.multiplier)}`;
+      progress.textContent = `Поле пройдено, ${formatMultiplierText(item.multiplier)}`;
     } else {
       progress.textContent = `Забрал на ${formatMultiplierText(item.multiplier)}`;
     }
@@ -1021,8 +1035,8 @@ function renderMinesLadder(round) {
   const currentMultiplier = round?.multiplier ?? 1;
 
   document.querySelector("#mines-ladder-setup").textContent = validWager
-    ? `Ставка ${formatMinesCoins(wager)} · ${mineCount} ${mineLabel}`
-    : `${mineCount} ${mineLabel} · укажи ставку`;
+    ? `Ставка ${formatMinesCoins(wager)}, ${mineCount} ${mineLabel}`
+    : `${mineCount} ${mineLabel}, укажи ставку`;
   document.querySelector("#mines-ladder-multiplier").textContent = formatMultiplierText(currentMultiplier);
   stepsList.replaceChildren();
 
@@ -1065,7 +1079,7 @@ function renderMinesLadder(round) {
   } else if (round?.status === "cashed_out") {
     note.textContent = `Выплата зафиксирована: ${amountFor(currentMultiplier)} монет.`;
   } else if (round?.status === "won") {
-    note.textContent = `Все безопасные клетки открыты · выплата ${amountFor(currentMultiplier)} монет.`;
+    note.textContent = `Все безопасные клетки открыты, выплата ${amountFor(currentMultiplier)} монет.`;
   } else {
     const nextStep = safeSteps + 1;
     const nextMultiplier = minesMultiplierForLadder(mineCount, nextStep, boardSize);
@@ -1247,9 +1261,9 @@ function personalBetRow(game, item) {
   const stake = document.createElement("b");
   stake.textContent = `${personalBetAmount(item.wager)} → ${personalBetAmount(item.payout)}`;
   const note = document.createElement("small");
-  const when = item.settledAt ? ` · ${relativeTime(item.settledAt)}` : "";
+  const when = item.settledAt ? `, ${relativeTime(item.settledAt)}` : "";
   note.textContent = game === "roulette"
-    ? `${rouletteColorLabel(item.color)} · ${personalBetVerdict(net)}${when}`
+    ? `${rouletteColorLabel(item.color)}, ${personalBetVerdict(net)}${when}`
     : `${personalBetVerdict(net)}${when}`;
   meta.append(stake, note);
   const delta = document.createElement("span");
@@ -1271,8 +1285,8 @@ function renderPersonalBets(game) {
     empty.className = "pb-empty";
     empty.textContent = account
       ? (game === "roulette"
-        ? t("Крути колесо — ставка появится здесь", "Spin the wheel — your bet lands here")
-        : t("Запусти барабаны — спин появится здесь", "Start the reels — your spin lands here"))
+        ? t("Крути колесо — ставка появится здесь", "Spin the wheel: your bet lands here")
+        : t("Запусти барабаны — спин появится здесь", "Start the reels: your spin lands here"))
       : t("Войди, чтобы видеть свои ставки", "Sign in to see your bets");
     list.append(empty);
     return;
@@ -1403,7 +1417,7 @@ function buildMinesBoard() {
     cell.dataset.index = String(index);
     cell.setAttribute("aria-label", `Клетка ${index + 1}`);
     cell.disabled = true;
-    renderCoveredMineCell(cell, index);
+    renderCoveredMineCell(cell);
     cell.addEventListener("click", () => void revealMinesCell(index));
     grid.append(cell);
   }
@@ -1433,19 +1447,19 @@ function renderMinesRound(round) {
     if (opened.has(index)) {
       if (mines.has(index)) {
         cell.classList.add("mine-hit");
-        cell.textContent = "✹";
+        cell.textContent = "✕";
         cell.setAttribute("aria-label", `Мина на клетке ${index + 1}`);
       } else {
         cell.classList.add("mine-safe");
-        cell.textContent = "✦";
+        cell.textContent = "✓";
         cell.setAttribute("aria-label", `Безопасная клетка ${index + 1}`);
       }
     } else if (round?.status === "lost" && mines.has(index)) {
       cell.classList.add("mine-shown");
-      cell.textContent = "✹";
+      cell.textContent = "✕";
       cell.setAttribute("aria-label", `Мина на клетке ${index + 1}`);
     } else {
-      renderCoveredMineCell(cell, index);
+      renderCoveredMineCell(cell);
     }
     cell.disabled = index >= boardSize || !round || round.status !== "active" || minesActionPending || opened.has(index);
   }
@@ -1465,7 +1479,7 @@ function renderMinesRound(round) {
       : "Выбери клетки и забери выплату";
   if (activeGame === "mines") {
     playButton.disabled = round?.status === "active" || minesActionPending || Boolean(account && account.coins < MIN_WAGER);
-    playButton.innerHTML = round?.status === "active" ? "Раунд уже идёт" : `${games.mines.action} <span>↗</span>`;
+    playButton.innerHTML = round?.status === "active" ? "Раунд уже идёт" : `${games.mines.action} ${iconMarkup("go")}`;
     document.querySelector("#bet").disabled = round?.status === "active" || minesActionPending;
     setBetControlsDisabled(round?.status === "active" || minesActionPending);
     document.querySelector("#mine-count").disabled = round?.status === "active" || minesActionPending;
@@ -1580,7 +1594,7 @@ function renderTowerRound(round) {
     if (!tiles) continue;
     for (const [tileIndex, tile] of [...tiles.children].entries()) {
       tile.className = "tower-tile";
-      tile.textContent = "◆";
+      tile.textContent = "";
       const selected = opened.get(floor) === tileIndex;
       const failed = round?.failedTile?.floor === floor && round.failedTile.tile === tileIndex;
       tile.setAttribute("aria-label", `Этаж ${floor + 1}, плитка ${tileIndex + 1}`);
@@ -1615,7 +1629,7 @@ function renderTowerRound(round) {
     }
   }
   document.querySelector("#tower-level").textContent = round
-    ? `ЭТАЖ ${Math.min(round.currentFloor + 1, 8)} ИЗ 8 · ПРОЙДЕНО ${round.currentFloor}`
+    ? `ЭТАЖ ${Math.min(round.currentFloor + 1, 8)} ИЗ 8, ПРОЙДЕНО ${round.currentFloor}`
     : "ВЫБЕРИ ОДНУ ИЗ ДВУХ ПЛИТОК";
   document.querySelector("#tower-multiplier").textContent = formatMultiplierText(round?.multiplier ?? 1);
   const randomPick = document.querySelector("#tower-random");
@@ -1639,7 +1653,7 @@ function renderTowerRound(round) {
     : "Сначала открой безопасную плитку";
   if (activeGame === "tower") {
     playButton.disabled = round?.status === "active" || towerActionPending || Boolean(account && account.coins < MIN_WAGER);
-    playButton.innerHTML = round?.status === "active" ? "Раунд идёт" : `${games.tower.action} <span>↗</span>`;
+    playButton.innerHTML = round?.status === "active" ? "Раунд идёт" : `${games.tower.action} ${iconMarkup("go")}`;
     document.querySelector("#bet").disabled = round?.status === "active" || towerActionPending;
     setBetControlsDisabled(round?.status === "active" || towerActionPending);
   }
@@ -1672,7 +1686,7 @@ async function startTowerRound() {
     const response = await apiRequest("/api/tower/start", { wager });
     updateAccount(response.account, { holdBalance: true });
     renderTowerRound(response.round);
-    showMessage(t("Раунд начался. Выбирай плитку сам — остановиться и забрать выплату можно после безопасного хода.", "The round has started. Pick a tile yourself — you can stop and take the payout after a safe step."));
+    showMessage(t("Раунд начался. Выбирай плитку сам — остановиться и забрать выплату можно после безопасного хода.", "The round has started. Pick a tile yourself. You can stop and take the payout after a safe step."));
   } catch (error) {
     showMessage(error.message, "message-warning");
   } finally {
@@ -1842,7 +1856,7 @@ function renderCrashHistory() {
     const chip = document.createElement("span");
     chip.className = `cf-history-chip${value >= 10 ? " is-hot" : value < 2 ? " is-low" : ""}`;
     chip.textContent = formatMultiplierText(value);
-    chip.title = `Раунд #${entry.index}${entry.crashedAt ? ` · ${relativeTime(entry.crashedAt)}` : ""}`;
+    chip.title = `Раунд #${entry.index}${entry.crashedAt ? `, ${relativeTime(entry.crashedAt)}` : ""}`;
     return chip;
   }));
   container.dataset.fresh = "false";
@@ -1872,7 +1886,7 @@ function renderCrashStage() {
     : flying ? t("▲ В ПОЛЁТЕ", "▲ IN FLIGHT") : t("✕ КРАШ", "✕ CRASHED");
   }
   if (activeGame === "crash" && Number.isInteger(table?.index)) {
-    document.querySelector("#round-number").textContent = `РАУНД #${String(table.index).padStart(3, "0")} · ОНЛАЙН`;
+    document.querySelector("#round-number").textContent = `РАУНД #${String(table.index).padStart(3, "0")}, ОНЛАЙН`;
   }
 
   if (crashScene.roundId !== (table?.id || null)) {
@@ -1891,17 +1905,17 @@ function renderCrashStage() {
     crashClockSync = null;
     setCrashMultiplierText("1.00x");
     setCrashStatus(crashQueued || personalBet
-      ? t("СТАВКА ПРИНЯТА · ЖДЁМ СТАРТ", "BET ACCEPTED · WAITING FOR START")
-      : t("ПРИЁМ СТАВОК · ЖДЁМ СТАРТ", "BETS OPEN · WAITING FOR START"));
+      ? t("СТАВКА ПРИНЯТА, ЖДЁМ СТАРТ", "BET ACCEPTED, WAITING FOR START")
+      : t("ПРИЁМ СТАВОК, ЖДЁМ СТАРТ", "BETS OPEN, WAITING FOR START"));
   } else if (flying) {
     crashScene.phase = "flying";
     crashScene.multiplier = table.currentMultiplier ?? 1;
     syncCrashFlightClock({ startedAt: table.flightStartAt, currentMultiplier: table.currentMultiplier ?? 1 });
     setCrashStatus(personalBet
-      ? t("ПОЛЁТ ИДЁТ · ЗАБИРАЙ КОГДА ЗАХОЧЕШЬ", "IN FLIGHT · CASH OUT WHENEVER YOU WANT")
+      ? t("ПОЛЁТ ИДЁТ, ЗАБИРАЙ КОГДА ЗАХОЧЕШЬ", "IN FLIGHT, CASH OUT WHENEVER YOU WANT")
       : crashQueued
-        ? t("СТАВКА НА СЛЕД. РАУНД ПРИНЯТА · ЖДЁМ КРАША", "NEXT-ROUND BET ACCEPTED · WAITING FOR CRASH")
-        : t("ПОЛЁТ ИДЁТ · СТАВКА НА СЛЕД. РАУНД ОТКРЫТА", "IN FLIGHT · NEXT-ROUND BETTING IS OPEN"));
+        ? t("СТАВКА НА СЛЕД. РАУНД ПРИНЯТА, ЖДЁМ КРАША", "NEXT-ROUND BET ACCEPTED, WAITING FOR CRASH")
+        : t("ПОЛЁТ ИДЁТ, СТАВКА НА СЛЕД. РАУНД ОТКРЫТА", "IN FLIGHT, NEXT-ROUND BETTING IS OPEN"));
   } else {
     const result = table.crashMultiplier ?? table.currentMultiplier ?? 1;
     /* Взрыв считается строго один раз за раунд. Раньше explosionAt сбрасывался
@@ -1939,10 +1953,10 @@ function renderCrashStage() {
       playButton.textContent = `Отменить ставку ${formatNumber(crashQueued.wager || 0, Number.isInteger(crashQueued.wager) ? 0 : 2)} ✕`;
     } else if (betting) {
       playButton.disabled = lowBalance;
-      playButton.innerHTML = `${games.crash.action} <span>↗</span>`;
+      playButton.innerHTML = `${games.crash.action} ${iconMarkup("go")}`;
     } else {
       playButton.disabled = lowBalance;
-      playButton.innerHTML = `Ставка на след. раунд <span>↗</span>`;
+      playButton.innerHTML = `Ставка на след. раунд ${iconMarkup("go")}`;
     }
     const controlsLocked = Boolean(personalBet || crashQueued);
     document.querySelector("#bet").disabled = controlsLocked;
@@ -1958,9 +1972,9 @@ function renderCrashStage() {
 
 
 function crashAccent(phase) {
-  if (phase === "crashed") return { main: "#b5707a", soft: "rgba(181,112,122,0.5)" };
-  if (phase === "cashed") return { main: "#8fae94", soft: "rgba(143,174,148,0.5)" };
-  return { main: "#c9805f", soft: "rgba(201,128,95,0.5)" };
+  if (phase === "crashed") return { main: "#7f9096", soft: "rgba(127,144,150,0.5)" };
+  if (phase === "cashed") return { main: "#6ee9d7", soft: "rgba(110,233,215,0.5)" };
+  return { main: "#2ed3bd", soft: "rgba(46,180,170,0.5)" };
 }
 
 function crashFlightPoint(progress, w, h) {
@@ -2003,7 +2017,7 @@ function crashStars(w, h) {
       y: Math.random() * 0.7,
       r: Math.random() * 1.6 + 0.4,
       phase: Math.random() * Math.PI * 2,
-      color: Math.random() < 0.22 ? "#e0c48e" : "#efe4d2",
+      color: Math.random() < 0.22 ? "#9adfd6" : "#dcf0ee",
     });
   }
   crashScene.stars = stars;
@@ -2014,16 +2028,16 @@ function crashStars(w, h) {
 
 function drawCrashSky(ctx, w, h) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#131110");
-  sky.addColorStop(0.42, "#1d1712");
-  sky.addColorStop(0.7, "#2f231a");
-  sky.addColorStop(0.86, "#4d3225");
-  sky.addColorStop(1, "#241a14");
+  sky.addColorStop(0, "#171b1f");
+  sky.addColorStop(0.42, "#1d2328");
+  sky.addColorStop(0.7, "#1f3038");
+  sky.addColorStop(0.86, "#20404a");
+  sky.addColorStop(1, "#1a2228");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
   const glow = ctx.createRadialGradient(w * 0.62, h * 0.72, 0, w * 0.62, h * 0.72, w * 0.6);
-  glow.addColorStop(0, "rgba(201,128,95,0.22)");
-  glow.addColorStop(1, "rgba(201,128,95,0)");
+  glow.addColorStop(0, "rgba(46,180,170,0.22)");
+  glow.addColorStop(1, "rgba(46,180,170,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 }
@@ -2046,17 +2060,17 @@ function drawCrashSun(ctx, w, h) {
   const cy = h * 0.32;
   const r = Math.min(w, h) * 0.14;
   const glow = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 3.2);
-  glow.addColorStop(0, "rgba(233,197,138,0.42)");
-  glow.addColorStop(0.5, "rgba(201,128,95,0.16)");
-  glow.addColorStop(1, "rgba(201,128,95,0)");
+  glow.addColorStop(0, "rgba(140,225,214,0.42)");
+  glow.addColorStop(0.5, "rgba(46,180,170,0.16)");
+  glow.addColorStop(1, "rgba(46,180,170,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(cx, cy, r * 3.2, 0, Math.PI * 2);
   ctx.fill();
   const disc = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
-  disc.addColorStop(0, "#f6e7cd");
-  disc.addColorStop(0.55, "#dcb27f");
-  disc.addColorStop(1, "#b5707a");
+  disc.addColorStop(0, "#d6f5ef");
+  disc.addColorStop(0.55, "#79cfc4");
+  disc.addColorStop(1, "#7f9096");
   ctx.fillStyle = disc;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2069,7 +2083,7 @@ function drawCrashSun(ctx, w, h) {
   for (let i = 0; i < 6; i += 1) {
     const y = cutStart + i * (r * 0.16);
     ctx.globalAlpha = 0.5;
-    ctx.fillStyle = "#1d1712";
+    ctx.fillStyle = "#1d2328";
     ctx.fillRect(cx - r, y, r * 2, r * 0.06 + i * 0.6);
   }
   ctx.restore();
@@ -2094,9 +2108,9 @@ function drawCrashMountains(ctx, w, h, scroll, layer) {
   }
   ctx.lineTo(w + step, h);
   ctx.closePath();
-  ctx.fillStyle = layer === 0 ? "rgba(40,29,22,0.85)" : "rgba(24,18,14,0.95)";
+  ctx.fillStyle = layer === 0 ? "rgba(26,32,38,0.85)" : "rgba(18,22,26,0.95)";
   ctx.fill();
-  ctx.strokeStyle = layer === 0 ? "rgba(176,140,100,0.22)" : "rgba(140,118,92,0.16)";
+  ctx.strokeStyle = layer === 0 ? "rgba(110,160,170,0.22)" : "rgba(70,110,120,0.16)";
   ctx.lineWidth = 1;
   ctx.stroke();
 }
@@ -2108,8 +2122,8 @@ function drawCrashGrid(ctx, w, h, scroll) {
   ctx.rect(0, horizon - 1, w, h - horizon + 1);
   ctx.clip();
   const floor = ctx.createLinearGradient(0, horizon, 0, h);
-  floor.addColorStop(0, "rgba(58,40,28,0.55)");
-  floor.addColorStop(1, "rgba(16,12,10,0.95)");
+  floor.addColorStop(0, "rgba(30,52,58,0.55)");
+  floor.addColorStop(1, "rgba(14,18,22,0.95)");
   ctx.fillStyle = floor;
   ctx.fillRect(0, horizon, w, h - horizon);
   const rows = 16;
@@ -2118,7 +2132,7 @@ function drawCrashGrid(ctx, w, h, scroll) {
     const y = horizon + Math.pow(f, 2.4) * (h - horizon);
     ctx.globalAlpha = 0.04 + f * 0.5;
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(201,168,106,0.45)";
+    ctx.strokeStyle = "rgba(70,200,185,0.45)";
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
@@ -2186,7 +2200,7 @@ function drawCrashPlane(ctx, x, y, angle, w, ts, accent, flying) {
   const flick = flying ? 0.65 + 0.35 * Math.sin(ts * 0.04) : 0.4 + 0.2 * Math.sin(ts * 0.008);
   const flameLen = 20 + 12 * flick;
   const flame = ctx.createLinearGradient(-10, 0, -10 - flameLen, 0);
-  flame.addColorStop(0, "rgba(255,240,200,0.95)");
+  flame.addColorStop(0, "rgba(215,252,247,0.95)");
   flame.addColorStop(0.4, accent.main);
   flame.addColorStop(1, "rgba(90,220,255,0)");
   ctx.fillStyle = flame;
@@ -2200,8 +2214,8 @@ function drawCrashPlane(ctx, x, y, angle, w, ts, accent, flying) {
   ctx.shadowBlur = 16;
   const body = ctx.createLinearGradient(0, -6, 0, 6);
   body.addColorStop(0, "#ffffff");
-  body.addColorStop(0.5, "#dfe6f5");
-  body.addColorStop(1, "#9aa6c4");
+  body.addColorStop(0.5, "#dce8ea");
+  body.addColorStop(1, "#9fb1b8");
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.moveTo(22, 0);
@@ -2214,7 +2228,7 @@ function drawCrashPlane(ctx, x, y, angle, w, ts, accent, flying) {
   ctx.closePath();
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.fillStyle = "#c3ccdf";
+  ctx.fillStyle = "#c0d0d4";
   ctx.beginPath();
   ctx.moveTo(2, -3);
   ctx.lineTo(-9, -15);
@@ -2229,7 +2243,7 @@ function drawCrashPlane(ctx, x, y, angle, w, ts, accent, flying) {
   ctx.lineTo(-5, 3);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#b4bed6";
+  ctx.fillStyle = "#b3c4c9";
   ctx.beginPath();
   ctx.moveTo(-9, -2);
   ctx.lineTo(-15, -8);
@@ -2267,7 +2281,7 @@ function crashSpawnExplosion(x, y, accent) {
       life: 0.5 + Math.random() * 0.7,
       age: 0,
       r: 1.5 + Math.random() * 3.5,
-      color: Math.random() < 0.5 ? accent.main : (Math.random() < 0.5 ? "#ffd18c" : "#ffffff"),
+      color: Math.random() < 0.5 ? accent.main : (Math.random() < 0.5 ? "#7fe8d8" : "#ffffff"),
     });
   }
 }
@@ -2328,7 +2342,7 @@ function updateCrashLiveUi(ts, flying, multiplier) {
     const crashWaitLabel = crashQueued || crashPersonalBet()
       ? t("СТАВКА ПРИНЯТА", "BET ACCEPTED")
       : t("ПРИЁМ СТАВОК", "BETS OPEN");
-    setCrashStatus(isEnglish() ? `${crashWaitLabel} · START IN ${seconds} S` : `${crashWaitLabel} · СТАРТ ЧЕРЕЗ ${seconds} С`);
+    setCrashStatus(isEnglish() ? `${crashWaitLabel}, START IN ${seconds} S` : `${crashWaitLabel}, СТАРТ ЧЕРЕЗ ${seconds} С`);
     setCrashTimer(left / Math.max(1, bettingEndsAt - bettingStartsAt));
   } else if (flying) {
     setCrashTimer(1);
@@ -2347,8 +2361,8 @@ function updateCrashLiveUi(ts, flying, multiplier) {
     const result = formatMultiplierText(crashScene.multiplier || 1);
     setCrashTimer(left / span);
     setCrashStatus(left > 0
-      ? `КРАШ НА ${result} · НОВЫЙ РАУНД ЧЕРЕЗ ${Math.ceil(left / 1000)} С`
-      : `КРАШ НА ${result} · НОВЫЙ РАУНД`);
+      ? `КРАШ НА ${result}, НОВЫЙ РАУНД ЧЕРЕЗ ${Math.ceil(left / 1000)} С`
+      : `КРАШ НА ${result}, НОВЫЙ РАУНД`);
   } else {
     setCrashTimer(1);
   }
@@ -2632,7 +2646,7 @@ function renderBlackjackRound(round) {
   stand.textContent = blackjackActionPending
     ? "Обработка…"
     : round?.result === "bust"
-      ? "Перебор · раздача завершена"
+      ? "Перебор, раздача завершена"
       : round?.status === "settled"
         ? "Раздача завершена"
         : "Остановиться";
@@ -2641,7 +2655,7 @@ function renderBlackjackRound(round) {
     /* Дублирующей кнопки «Взять карту» нет: ход делается кнопкой на столе
        рядом с «Остановиться», а нижняя кнопка только начинает новую раздачу. */
     playButton.disabled = active || blackjackActionPending || (!active && Boolean(account && account.coins < MIN_WAGER));
-    playButton.innerHTML = active ? "Раунд идёт" : `${games.blackjack.action} <span>↗</span>`;
+    playButton.innerHTML = active ? "Раунд идёт" : `${games.blackjack.action} ${iconMarkup("go")}`;
     document.querySelector("#bet").disabled = active || blackjackActionPending;
     setBetControlsDisabled(active || blackjackActionPending);
   }
@@ -2758,7 +2772,7 @@ function renderOptions(game) {
   }
 
   if (config.optionType === "plinko") {
-    const plinkoLabel = (rows) => (isEnglish() ? `${rows} rows · ${rows + 1} buckets` : `${rows} рядов · ${rows + 1} корзин`);
+    const plinkoLabel = (rows) => (isEnglish() ? `${rows} rows, ${rows + 1} buckets` : `${rows} рядов, ${rows + 1} корзин`);
     optionsContainer.innerHTML = `<div class="multiplier-row"><input id="plinko-rows" type="range" min="6" max="16" value="8" step="1" aria-label="${t("Количество рядов Plinko", "Number of Plinko rows")}"><output id="plinko-rows-output">${plinkoLabel(8)}</output></div><div class="slider-ends"><span>6 ${t("рядов", "rows")}</span><span>16 ${t("рядов", "rows")}</span></div>`;
     document.querySelector("#plinko-rows").addEventListener("input", (event) => {
       if (activePlinkoBalls > 0) {
@@ -2876,7 +2890,7 @@ function buildTowerBoard() {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "tower-tile";
-      tile.textContent = "◆";
+      tile.textContent = "";
       tile.dataset.tile = String(tileIndex);
       tile.setAttribute("aria-label", `Этаж ${floor + 1}, плитка ${tileIndex + 1}`);
       tile.setAttribute("aria-pressed", "false");
@@ -3293,7 +3307,7 @@ function setActiveRoute(route, game = "") {
     document.querySelector("#bet-panel-title").textContent = game === "crash"
       ? t("Управляй полётом", "Steer the flight")
       : game === "blackjack" ? t("Ставка на раздачу", "Bet on the deal") : t("Сделай ставку", "Place your stake");
-    document.querySelector("#play-button").innerHTML = `${games[game].action} <span aria-hidden="true">↗</span>`;
+    document.querySelector("#play-button").innerHTML = `${games[game].action} ${iconMarkup("go")}`;
     document.querySelector("#play-button").disabled = Boolean(account && account.coins < MIN_WAGER);
     roundNumber += 1;
     document.querySelector("#round-number").textContent = t(
@@ -3304,14 +3318,15 @@ function setActiveRoute(route, game = "") {
     renderBoard(game);
     if (game === "mines") renderMinesRound(null);
     showMessage(game === "crash"
-      ? t("Стол идёт онлайн: ставку можно сделать в любой момент, а в полёте — на следующий раунд.", "The table runs online non-stop: bet any time — in flight, your bet joins the next round.")
-      : t("Сделай ставку, чтобы начать игру.", "Place a bet to start the game."));
+      ? t("Стол идёт онлайн: ставку можно сделать в любой момент, а в полёте — на следующий раунд.", "The table runs online non-stop: bet any time. In flight, your bet joins the next round.")
+      : t("Поставь ставку — раунд начнётся сразу.", "Place a bet and the round starts right away."));
     if (game === "mines" && account) void loadMinesState();
     if (game === "mines") startMinesActivityPolling();
     if (game === "tower" && account) void loadTowerState();
     if (game === "crash") void loadCrashState();
     if (game === "blackjack" && account) void loadBlackjackState();
   }
+  syncTabTitle(route, game);
   document.body.dataset.view = activeGame ? "game" : route;
   closeMobileNav();
   const shell = document.querySelector(".main-shell");
@@ -3319,22 +3334,83 @@ function setActiveRoute(route, game = "") {
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
-function routeFromHash() {
-  const route = location.hash.replace(/^#\/?/, "");
-  const parts = route.split("/");
-  if (parts[0] === "history") setActiveRoute("history");
-  else if (parts[0] === "wallet") setActiveRoute("wallet");
-  else if (parts[0] === "game" && games[parts[1]]) setActiveRoute("game", parts[1]);
-  else setActiveRoute("lobby");
+/* ── Маршруты приложения ──────────────────────────────────────────────────
+   Адреса без решётки: /, /history, /wallet, /game/<стол>. Сервер отдаёт на них
+   тот же index.html, а старые ссылки с #/… переводятся в обычный путь при
+   загрузке — закладки и внешние переходы продолжают работать. */
+
+const siteTitle = document.title;
+
+/* Путь, который умеет показать приложение, или пустая строка для чужих
+   адресов: /games, /blog и остальные серверные страницы грузятся как обычно. */
+function appRoutePath(pathname) {
+  const path = String(pathname || "").replace(/\/+$/, "") || "/";
+  if (path === "/" || path === "/index.html" || path === "/lobby") return "/";
+  if (path === "/history" || path === "/wallet") return path;
+  const match = path.match(/^\/game\/([a-z0-9-]+)$/);
+  if (match && games[match[1]]) return `/game/${match[1]}`;
+  return "";
 }
 
-window.addEventListener("hashchange", routeFromHash);
-document.querySelectorAll("[data-game]").forEach((card) => {
-  card.addEventListener("click", () => {
-    const target = `#/game/${card.dataset.game}`;
-    if (location.hash === target) routeFromHash();
-  });
+function routeFromLocation() {
+  /* /#/game/mines → /game/mines: старый формат чинится без перезагрузки */
+  if (location.hash.startsWith("#/")) {
+    history.replaceState(null, "", appRoutePath(location.hash.slice(1)) || "/");
+  }
+  const path = appRoutePath(location.pathname);
+  if (path === "/history") return setActiveRoute("history");
+  if (path === "/wallet") return setActiveRoute("wallet");
+  const match = path.match(/^\/game\/([a-z0-9-]+)$/);
+  if (match) return setActiveRoute("game", match[1]);
+  return setActiveRoute("lobby");
+}
+
+function navigate(path) {
+  /* повторный клик по тому же столу тоже перезапускает экран */
+  if (location.pathname === path && !location.hash) {
+    routeFromLocation();
+    return;
+  }
+  history.pushState(null, "", path);
+  routeFromLocation();
+}
+
+/* Все внутренние ссылки идут через history.pushState: страница не мигает,
+   адрес остаётся читаемым, «назад» работает как в обычном сайте. */
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+  if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+  const url = new URL(link.getAttribute("href"), location.href);
+  if (url.origin !== location.origin || url.search) return;
+  const path = appRoutePath(url.pathname);
+  if (!path) return;
+  /* якорь на текущей странице (#how-to-start) отдаём браузеру */
+  if (url.hash && !url.hash.startsWith("#/")) return;
+  event.preventDefault();
+  navigate(path);
 });
+
+window.addEventListener("popstate", routeFromLocation);
+
+/* Заголовок вкладки меняется вместе с экраном — как у обычного сайта, а не
+   один и тот же «LumiGame» на всех адресах. */
+function syncTabTitle(route, game) {
+  if (route === "game" && games[game]) {
+    document.title = `${games[game].title} — ${t("клуб LumiGame", "LumiGame club")}`;
+    return;
+  }
+  if (route === "history") {
+    document.title = t("История ставок — LumiGame", "Bet history — LumiGame");
+    return;
+  }
+  if (route === "wallet") {
+    document.title = t("Кошелёк — LumiGame", "Wallet — LumiGame");
+    return;
+  }
+  document.title = siteTitle;
+}
 
 function abortError() {
   return new DOMException("The game animation was cancelled.", "AbortError");
@@ -3703,7 +3779,7 @@ function dieDefs(key) {
     `<radialGradient id="die-shadow-soft-${key}"><stop offset="0" stop-color="#04120f" stop-opacity=".34"/><stop offset=".62" stop-color="#04120f" stop-opacity=".16"/><stop offset="1" stop-color="#04120f" stop-opacity="0"/></radialGradient>`,
     `<linearGradient id="die-face-${key}" x1=".12" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".36"/><stop offset=".46" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#1b2230" stop-opacity=".2"/></linearGradient>`,
     `<radialGradient id="die-pip-${key}" cx=".36" cy=".3" r=".86"><stop offset="0" stop-color="#5f5669"/><stop offset=".42" stop-color="#2b2434"/><stop offset="1" stop-color="#0c0911"/></radialGradient>`,
-    `<linearGradient id="die-pip-bevel-${key}" x1=".18" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#000000" stop-opacity=".45"/><stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#fff8e6" stop-opacity=".32"/></linearGradient>`,
+    `<linearGradient id="die-pip-bevel-${key}" x1=".18" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#000000" stop-opacity=".45"/><stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#eafffb" stop-opacity=".32"/></linearGradient>`,
   ].join("");
 }
 
@@ -4371,7 +4447,7 @@ async function animateOutcome(game, outcome, signal) {
       await wait(420 + index * 260, signal);
       cylinder.classList.remove("reel-running");
       track.replaceChildren();
-      const symbols = ["🍒", "🍋", "🍇", "🔔", "💎", "7️⃣"];
+      const symbols = ["★", "♣", "♦", "♠", "◆", "7"];
       for (let itemIndex = 0; itemIndex < 7; itemIndex += 1) {
         const item = document.createElement("span");
         item.textContent = itemIndex === 6 ? outcome.reels[index] : symbols[(itemIndex + index * 2) % symbols.length];
@@ -4391,8 +4467,8 @@ async function animateOutcome(game, outcome, signal) {
       cylinder.classList.add(outcome.won ? "reel-win" : "reel-stop");
     });
     document.querySelector("#slot-payline").textContent = outcome.bankLimited
-      ? `${outcome.reels.join("  ·  ")} — БАНК АВТОМАТА ОГРАНИЧИЛ ВЫПЛАТУ`
-      : `${outcome.reels.join("  ·  ")} — ${outcome.won ? "ВЫИГРЫШНАЯ КОМБИНАЦИЯ" : "КОМБИНАЦИЯ НЕ СОВПАЛА"}`;
+      ? `${outcome.reels.join(", ")} — БАНК АВТОМАТА ОГРАНИЧИЛ ВЫПЛАТУ`
+      : `${outcome.reels.join(", ")} — ${outcome.won ? "ВЫИГРЫШНАЯ КОМБИНАЦИЯ" : "КОМБИНАЦИЯ НЕ СОВПАЛА"}`;
   } else if (game === "roulette") {
     const resultCard = document.querySelector("#roulette-result-card");
     await animateRouletteSpin(outcome, signal);
@@ -4480,7 +4556,7 @@ async function animateOutcome(game, outcome, signal) {
 }
 
 function addRecent() {
-  if (location.hash.startsWith("#/history")) void loadHistory();
+  if (appRoutePath(location.pathname) === "/history") void loadHistory();
 }
 
 /* История не считает «чистый выигрыш/проигрыш» — калькулятор убран.
@@ -4504,7 +4580,7 @@ function renderHistory(items, append = false) {
   if (!append && !items.length) {
     const empty = document.createElement("div");
     empty.className = "history-empty";
-    empty.textContent = t("Сыграй первый раунд — он появится здесь.", "Play your first round — it will appear here.");
+    empty.textContent = t("Сыграй первый раунд — он появится здесь.", "Play your first round and it will appear here.");
     recentList.append(empty);
     return;
   }
@@ -4522,8 +4598,8 @@ function renderHistory(items, append = false) {
     title.textContent = gameTitle;
     const details = document.createElement("small");
     details.textContent = isEnglish()
-      ? `${new Date(play.settledAt).toLocaleString(locale())} · stake ${coinsText(play.wager)} · payout ${coinsText(play.payout)}`
-      : `${new Date(play.settledAt).toLocaleString(locale())} · ставка ${coinsText(play.wager)} · выплата ${coinsText(play.payout)}`;
+      ? `${new Date(play.settledAt).toLocaleString(locale())}, stake ${coinsText(play.wager)}, payout ${coinsText(play.payout)}`
+      : `${new Date(play.settledAt).toLocaleString(locale())}, ставка ${coinsText(play.wager)}, выплата ${coinsText(play.payout)}`;
     description.append(title, details);
     label.append(gameIcon, description);
     const outcome = document.createElement("span");
@@ -4587,8 +4663,8 @@ function statusLabel(status) {
   return ({
     pending: t("Ожидает решения администратора", "Awaiting administrator decision"),
     credited: t("Зачислено", "Credited"),
-    approved: t("Одобрено · монеты списаны", "Approved · coins debited"),
-    rejected: t("Отклонено · монеты возвращены", "Rejected · coins returned"),
+    approved: t("Одобрено, монеты списаны", "Approved, coins debited"),
+    rejected: t("Отклонено, монеты возвращены", "Rejected, coins returned"),
   })[status] || status;
 }
 
@@ -4615,9 +4691,9 @@ function renderWalletTransactions(wallet) {
     row.className = "wallet-transaction";
     const summary = document.createElement("div");
     const heading = document.createElement("b");
-    heading.textContent = `${entry.kind} · ${coinsText(entry.coins)}`;
+    heading.textContent = `${entry.kind}, ${coinsText(entry.coins)}`;
     const detail = document.createElement("small");
-    detail.textContent = `${new Date(entry.createdAt).toLocaleString(locale())} · ${statusLabel(entry.status)}`;
+    detail.textContent = `${new Date(entry.createdAt).toLocaleString(locale())}, ${statusLabel(entry.status)}`;
     summary.append(heading, detail);
     const amount = document.createElement("span");
     amount.className = "wallet-transaction-amount";
@@ -4706,7 +4782,7 @@ document.querySelector("#withdraw-form").addEventListener("submit", async (event
 
 document.querySelector("#wallet-refresh")?.addEventListener("click", loadWallet);
 setInterval(() => {
-  if (account && location.hash.startsWith("#/wallet")) void loadWallet();
+  if (account && appRoutePath(location.pathname) === "/wallet") void loadWallet();
 }, 15_000);
 function resetOutcomeState() {
   const board = document.querySelector("#game-board");
@@ -4853,7 +4929,7 @@ playButton.addEventListener("click", async () => {
       if (activeGame === "keno") setKenoBusy(false);
       playButton.disabled = Boolean(account && account.coins < MIN_WAGER);
       if (activeGame && games[activeGame]) {
-        playButton.innerHTML = `${games[activeGame].action} <span>↗</span>`;
+        playButton.innerHTML = `${games[activeGame].action} ${iconMarkup("go")}`;
       }
       /* Страховка: раунд прерван (например, переходом на другой стол) —
          заморозка баланса не должна пережить раунд. */
@@ -4946,20 +5022,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-document.querySelectorAll("[data-filter]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const filter = button.dataset.filter;
-    document.querySelectorAll("[data-filter]").forEach((item) => {
-      const selected = item === button;
-      item.classList.toggle("active", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-    document.querySelectorAll(".catalog-card[data-category]").forEach((card) => {
-      card.classList.toggle("hidden", filter !== "all" && card.dataset.category !== filter);
-    });
-  });
-});
-
 function setMobileNav(open) {
   sidebar.classList.toggle("sidebar-open", open);
   mobileScrim.classList.toggle("hidden", !open);
@@ -4987,7 +5049,7 @@ document.querySelectorAll("[data-scroll-catalog]").forEach((link) => {
   link.addEventListener("click", (event) => {
     const catalog = document.querySelector("#game-catalog");
     if (!catalog) return;
-    if (location.hash.replace(/^#\/?/, "") !== "lobby") return;
+    if (appRoutePath(location.pathname) !== "/") return;
     event.preventDefault();
     catalog.scrollIntoView({ behavior: "smooth", block: "start" });
   });
@@ -5011,38 +5073,27 @@ if (catalogGrid) {
 }
 
 /* =========================================================
-   «Orbit» — колесо столов и живой «Пульс клуба».
+   «Пульс клуба» и сетка столов зала (вариант B).
    Данные пульса приходят с сервера: /api/club/pulse (GET).
    ========================================================= */
 
 const PULSE_POLL_MS = 20 * 1000;
-const orbitWheel = document.querySelector("#orbit-wheel");
-const orbitNodes = orbitWheel ? [...orbitWheel.querySelectorAll(".orbit-node")] : [];
-const orbitCore = document.querySelector("#orbit-core");
 const pulseTicker = document.querySelector("#pulse-ticker");
-const pulseFeed = document.querySelector("#pulse-feed");
-const coreFields = {
-  badge: document.querySelector("#core-badge"),
-  index: document.querySelector("#core-index"),
-  art: document.querySelector("#core-art"),
-  cat: document.querySelector("#core-cat"),
-  title: document.querySelector("#core-title"),
-  desc: document.querySelector("#core-desc"),
-  rounds: document.querySelector("#core-rounds"),
-  best: document.querySelector("#core-best"),
-  play: document.querySelector("#core-play"),
-};
 const pulseMetrics = {
   rounds: document.querySelector("#metric-rounds"),
   players: document.querySelector("#metric-players"),
   best: document.querySelector("#metric-best"),
 };
-const orbitArt = new Map(orbitNodes.map((node) => [node.dataset.game, {
-  art: node.dataset.art || "✦",
-  accent: node.dataset.accent || "176,115,255",
-}]));
-const pulseState = { byGame: new Map(), hot: "", best: null, loaded: false, feed: [] };
-let orbitIndex = 0;
+/* Сводка за сутки: пока раундов нет, вместо трёх нулей — строка состояния и вход в стол. */
+const railLead = document.querySelector("#rail-lead");
+const railLeadEmpty = document.querySelector("#rail-lead-empty");
+const railStats = document.querySelector("#rail-stats");
+/* Точка у сводки за сутки загорается только после успешного ответа /api/club/pulse. */
+const clubStatus = document.querySelector("#club-status");
+const railStateText = document.querySelector("#rail-state-text");
+/* Строки зала: ссылки на столы, разложенные по группам механик. */
+const hallRows = [...document.querySelectorAll(".hall-row")];
+const pulseState = { byGame: new Map(), hot: "", best: null, feed: [] };
 
 function formatMultiplier(value) {
   const number = Number(value);
@@ -5067,61 +5118,24 @@ function gameTitleOf(id) {
   return games[id]?.title || id;
 }
 
-function setOrbitSelection(index, options = {}) {
-  if (orbitNodes.length === 0) return;
-  const count = orbitNodes.length;
-  orbitIndex = ((index % count) + count) % count;
-  const node = orbitNodes[orbitIndex];
-  const gameId = node.dataset.game || "";
-  const meta = games[gameId] || {};
-  orbitNodes.forEach((item) => item.classList.toggle("is-preview", item === node));
-  if (orbitCore) orbitCore.style.setProperty("--accent", orbitArt.get(gameId)?.accent || "201, 128, 95");
-  /* витрина подхватывает цвет выбранного стола */
-  const lobbyView = document.querySelector("#lobby-view");
-  if (lobbyView) {
-    lobbyView.style.setProperty("--hall-accent", orbitArt.get(gameId)?.accent || "201, 128, 95");
-  }
-  const stats = pulseState.byGame.get(gameId);
-  const isHot = pulseState.hot === gameId;
-  if (coreFields.badge) {
-    coreFields.badge.textContent = isHot ? t("Горячий стол", "Hot table") : t("Стол выбран", "Table selected");
-    coreFields.badge.classList.toggle("hot", isHot);
-  }
-  if (coreFields.index) coreFields.index.textContent = String(orbitIndex + 1).padStart(2, "0");
-  if (coreFields.art) coreFields.art.textContent = orbitArt.get(gameId)?.art || "✦";
-  if (coreFields.cat) coreFields.cat.textContent = meta.category || t("ИГРОВОЙ ЗАЛ", "GAME HALL");
-  if (coreFields.title) coreFields.title.textContent = meta.title || gameTitleOf(gameId);
-  if (coreFields.desc) coreFields.desc.textContent = meta.description || t("Стол клуба Lumi.", "A Lumi club table.");
-  if (coreFields.rounds) coreFields.rounds.textContent = stats ? String(stats.rounds) : "—";
-  if (coreFields.best) coreFields.best.textContent = stats ? formatMultiplier(stats.bestMultiplier) : "—";
-  if (coreFields.play) {
-    coreFields.play.href = `#/game/${gameId}`;
-    coreFields.play.setAttribute("aria-label", t(`${meta.title || gameId} — занять стол`, `${meta.title || gameId} — take a seat`));
-  }
-  if (options.scroll) {
-    node.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-  }
-}
-
-/* Ведомость зала: вместо бегущей строки — короткий список с колонками
-   «стол · коэффициент · игрок · когда». Так видно порядок и разницу
-   между раундами, а не просто мельтешение. */
+/* Последние раунды в выписке зала: стол и коэффициент в первой строке,
+   игрок и время во второй. Список короткий — двенадцать позиций из пульса. */
 function renderPulseTicker(items) {
   if (!pulseTicker) return;
   pulseTicker.replaceChildren();
   if (items.length === 0) {
     const idle = document.createElement("li");
     idle.className = "pulse-ticker-empty";
-    idle.textContent = t("Пока тихо — стань первым раундом этого часа.", "Quiet for now — be the first round of this hour.");
+    idle.textContent = t(
+      "Пока тихо. Первый раунд появится здесь, как только кто-нибудь сядет за стол.",
+      "Quiet so far. The first round will show up here as soon as someone takes a seat.",
+    );
     pulseTicker.append(idle);
     return;
   }
-  items.slice(0, 6).forEach((item, index) => {
+  items.slice(0, 8).forEach((item) => {
     const row = document.createElement("li");
     row.className = "pulse-ticker-item";
-    const no = document.createElement("span");
-    no.className = "pulse-ticker-no";
-    no.textContent = String(index + 1).padStart(2, "0");
     const game = document.createElement("b");
     game.className = "pulse-ticker-game";
     game.textContent = gameTitleOf(item.game);
@@ -5134,68 +5148,53 @@ function renderPulseTicker(items) {
     const when = document.createElement("time");
     when.className = "pulse-ticker-when";
     when.textContent = relativeTime(item.at);
-    row.append(no, game, multiplier, nickname, when);
+    row.append(game, multiplier, nickname, when);
     pulseTicker.append(row);
   });
 }
 
-function renderPulseFeed(items) {
-  if (!pulseFeed) return;
-  pulseFeed.replaceChildren();
-  if (items.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "pulse-feed-empty";
-    empty.textContent = t("Как только в клубе сыграют раунд, он появится здесь.", "As soon as a round is played, it appears here.");
-    pulseFeed.append(empty);
-    return;
-  }
-  for (const item of items) {
-    const art = orbitArt.get(item.game) || { art: "✦", accent: "201, 128, 95" };
-    const row = document.createElement("li");
-    row.className = `pulse-item ${item.won ? "won" : "lost"}`;
-    row.style.setProperty("--accent", art.accent);
-    const glyph = document.createElement("span");
-    glyph.className = "pulse-item-glyph";
-    glyph.textContent = art.art;
-    const info = document.createElement("span");
-    info.className = "pulse-item-info";
-    const name = document.createElement("span");
-    name.className = "pulse-item-name";
-    name.textContent = item.nickname;
-    const meta = document.createElement("span");
-    meta.className = "pulse-item-meta";
-    meta.textContent = `${gameTitleOf(item.game)} · ${relativeTime(item.at)}`;
-    info.append(name, meta);
-    const multiplier = document.createElement("b");
-    multiplier.className = "pulse-item-mult";
-    multiplier.textContent = formatMultiplier(item.multiplier);
-    row.append(glyph, info, multiplier);
-    pulseFeed.append(row);
-  }
+/* Окно пульса приходит с сервера в часах: 24 превращаем в «24 часа», остальное — «N ч». */
+function pulseWindowLabel(hours) {
+  const value = Number(hours) > 0 ? Number(hours) : 24;
+  if (isEnglish()) return value === 24 ? "24 hours" : `${value} hours`;
+  return value === 24 ? "24 часа" : `${value} ч`;
+}
+
+function setRailState(text) {
+  if (railStateText) railStateText.textContent = text;
 }
 
 function applyClubPulse(pulse) {
+  if (clubStatus) clubStatus.classList.add("is-live");
   pulseState.byGame = new Map((Array.isArray(pulse.games) ? pulse.games : []).map((game) => [game.id, game]));
   pulseState.hot = typeof pulse.hot === "string" ? pulse.hot : "";
   pulseState.best = pulse.best || null;
-  for (const node of orbitNodes) {
-    const stat = pulseState.byGame.get(node.dataset.game);
-    const heat = stat ? Math.max(0, Math.min(1, Number(stat.heat) || 0)) : 0;
-    node.style.setProperty("--heat", heat.toFixed(2));
-    node.classList.toggle("hot", pulseState.hot === node.dataset.game);
+  pulseState.feed = Array.isArray(pulse.feed) ? pulse.feed : [];
+  /* Стол, набравший больше всех за сутки, получает бирюзовую линию и метку. */
+  for (const row of hallRows) {
+    const hot = pulseState.hot === row.dataset.game;
+    row.classList.toggle("is-hot", hot);
+    const badge = row.querySelector(".hall-row-live");
+    if (badge) {
+      badge.textContent = hot ? t("Хит часа", "Hot this hour") : "";
+      badge.hidden = !hot;
+    }
   }
-  if (pulseMetrics.rounds) pulseMetrics.rounds.textContent = String(Number(pulse.rounds) || 0);
+  const rounds = Number(pulse.rounds) || 0;
+  if (pulseMetrics.rounds) pulseMetrics.rounds.textContent = String(rounds);
   if (pulseMetrics.players) pulseMetrics.players.textContent = String(Number(pulse.players) || 0);
   if (pulseMetrics.best) pulseMetrics.best.textContent = pulse.best ? formatMultiplier(pulse.best.multiplier) : "—";
-  pulseState.feed = Array.isArray(pulse.feed) ? pulse.feed : [];
+  /* Пустые сутки: цифры прячем целиком, вместо них — короткая фраза и ссылка в стол. */
+  const quiet = rounds === 0;
+  if (railLead) railLead.hidden = quiet;
+  if (railStats) railStats.hidden = quiet;
+  if (railLeadEmpty) railLeadEmpty.hidden = !quiet;
+  const windowLabel = pulseWindowLabel(pulse.windowHours);
+  setRailState(t(
+    `Сводка за ${windowLabel}, обновляем раз в 20 секунд.`,
+    `Summary for the last ${windowLabel}, refreshed every 20 seconds.`,
+  ));
   renderPulseTicker(pulseState.feed);
-  renderPulseFeed(pulseState.feed);
-  if (!pulseState.loaded && pulseState.hot) {
-    const hotIndex = orbitNodes.findIndex((node) => node.dataset.game === pulseState.hot);
-    if (hotIndex >= 0) orbitIndex = hotIndex;
-  }
-  pulseState.loaded = true;
-  setOrbitSelection(orbitIndex);
 }
 
 async function refreshClubPulse() {
@@ -5204,28 +5203,27 @@ async function refreshClubPulse() {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    if (!response.ok) return;
+    if (!response.ok) {
+      if (clubStatus) clubStatus.classList.remove("is-live");
+      setRailState(t(
+        "Сводка не отвечает. Попробуем ещё раз через 20 секунд.",
+        "The summary is not answering. We will try again in 20 seconds.",
+      ));
+      return;
+    }
     applyClubPulse(await response.json());
   } catch {
-    /* пульс — декоративная лента, игра от него не зависит */
+    /* пульс — только сводка зала, игра от него не зависит */
+    if (clubStatus) clubStatus.classList.remove("is-live");
+    setRailState(t(
+      "Сводка не отвечает. Попробуем ещё раз через 20 секунд.",
+      "The summary is not answering. We will try again in 20 seconds.",
+    ));
   }
 }
 
-function initOrbit() {
-  if (orbitNodes.length === 0) return;
-  orbitNodes.forEach((node, index) => {
-    node.addEventListener("mouseenter", () => setOrbitSelection(index));
-    node.addEventListener("focus", () => setOrbitSelection(index));
-  });
-  document.querySelector("#orbit-prev")?.addEventListener("click", () => setOrbitSelection(orbitIndex - 1, { scroll: true }));
-  document.querySelector("#orbit-next")?.addEventListener("click", () => setOrbitSelection(orbitIndex + 1, { scroll: true }));
-  document.querySelector("#orbit-random")?.addEventListener("click", () => {
-    if (orbitNodes.length < 2) return;
-    let next = orbitIndex;
-    while (next === orbitIndex) next = Math.floor(Math.random() * orbitNodes.length);
-    setOrbitSelection(next, { scroll: true });
-  });
-  setOrbitSelection(orbitIndex);
+function initLobby() {
+  if (hallRows.length === 0) return;
   void refreshClubPulse();
   setInterval(refreshClubPulse, PULSE_POLL_MS);
   document.addEventListener("visibilitychange", () => {
@@ -5244,7 +5242,7 @@ const SUPPORT_TOPICS = [
   {
     match: /пополн|депозит|сбп|qr|перевод|плат[её]ж|top.?up|deposit/i,
     reply: "Пополнение идёт по QR-коду СБП: «Кошелёк» → «Показать QR-код». Переведи сумму и укажи имя и фамилию как в аккаунте — администратор подтвердит зачисление вручную, обычно за 5–10 минут.",
-    en: "Top-ups go through the SBP QR code: «Wallet» → «Show QR code». Transfer the amount and put the first and last name from your account — an administrator confirms the credit manually, usually within 5–10 minutes.",
+    en: "Top-ups go through the SBP QR code: «Wallet» → «Show QR code». Transfer the amount and put the first and last name from your account; an administrator confirms the credit manually, usually within 5–10 minutes.",
   },
   {
     match: /вывод|вывест|вывед|выплат|снять|снима|заявк|замороз|withdraw|payout/i,
@@ -5274,7 +5272,7 @@ const SUPPORT_TOPICS = [
   {
     match: /истор|статистик|выигрыш|проигрыш|history|result/i,
     reply: "История раундов хранится на сервере: раздел «История» показывает чистый выигрыш, проигрыш и последние ставки — они не пропадают после перезагрузки.",
-    en: "Round history is stored on the server: the «History» section shows net wins, net losses and recent bets — they survive a page reload.",
+    en: "Round history is stored on the server: the «History» section shows net wins, net losses and recent bets; they survive a page reload.",
   },
 ];
 const SUPPORT_FALLBACK = "Принял вопрос и передал администратору. Ответ придёт в этот чат, обычно в течение нескольких минут.";
@@ -5381,7 +5379,7 @@ function initSupportChat() {
       from: "support",
       text: t(
         "Привет! Это поддержка Lumi Atelier. Спроси про пополнение, вывод или бонусы — отвечу сразу.",
-        "Hi! This is Lumi Atelier support. Ask about top-ups, withdrawals or bonuses — I will answer right away.",
+        "Hi! This is Lumi Atelier support. Ask about top-ups, withdrawals or bonuses. I will answer right away.",
       ),
       at: new Date().toISOString(),
     }];
@@ -5453,7 +5451,7 @@ function initGameRules() {
   });
 }
 
-initOrbit();
+initLobby();
 initSupportChat();
 initGameRules();
 
@@ -5468,17 +5466,14 @@ function relocalizeUi() {
     renderOptions(activeGame);
     setActiveRoute("game", activeGame);
   } else {
-    routeFromHash();
+    routeFromLocation();
   }
-  setOrbitSelection(orbitIndex);
   renderPulseTicker(pulseState.feed);
-  renderPulseFeed(pulseState.feed);
   if (navWasOpen) setMobileNav(true);
 }
 
 if (window.LumiI18n) window.LumiI18n.onChange(() => relocalizeUi());
 
-if (!location.hash) location.hash = "#/lobby";
-routeFromHash();
+routeFromLocation();
 refreshAccount();
 

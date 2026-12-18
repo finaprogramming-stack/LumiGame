@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#151210">
-    <meta name="description" content="LumiGame — онлайн-клуб с 12 играми: Crash, слоты, рулетка, блэкджек, Плинко, Мины и другие. Бесплатная регистрация, 500 монет на старт, честный RNG." data-en-content="LumiGame — an online club with 12 games: Crash, slots, roulette, blackjack, Plinko, Mines and more. Free sign-up, 500 starter coins, fair RNG.">
-    <title data-en="LumiGame — online casino and games: 12 tables, play online">LumiGame — онлайн-казино и игры: 12 столов, играть онлайн</title>
+    <meta name="theme-color" content="#1b1f23">
+    <meta name="description" content="LumiGame — онлайн-клуб с 12 играми: Crash, слоты, рулетка, блэкджек, Плинко, Мины и другие. Бесплатная регистрация, 500 монет на старт, честный RNG." data-en-content="LumiGame is an online club with 12 games: Crash, slots, roulette, blackjack, Plinko, Mines and more. Free sign-up, 500 starter coins, fair RNG.">
+    <title data-en="LumiGame: online casino and games, 12 tables, play online">LumiGame — онлайн-казино и игры: 12 столов, играть онлайн</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <!-- seo:head -->
+    <link rel="stylesheet" href="/fonts.css?v=lumi-1">
     <link rel="stylesheet" href="/styles.css?v=atelier-v2">
     <link rel="stylesheet" href="/crash.css?v=atelier-v2">
     <link rel="stylesheet" href="/roulette.css?v=atelier-v1">
@@ -16,34 +17,61 @@
     <link rel="stylesheet" href="/skin.css?v=atelier-v3">
     <link rel="stylesheet" href="/craft.css?v=atelier-v7">
     <link rel="stylesheet" href="/mobile.css?v=atelier-v6">
+    <link rel="stylesheet" href="/lumi.css?v=lumi-3">
   </head>
   <body>
-    <div class="paper-grain" aria-hidden="true"></div>
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <symbol id="i-hall" viewBox="0 0 24 24"><path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.6" y="6.4" width="16.8" height="12" rx="2.4"/><path d="M15.4 12.4h5M16.4 12.4h.01"/></symbol>
+      <symbol id="i-index" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.4 6.5h1.2M4.4 12h1.2M4.4 17.5h1.2"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6 16.4 12 12 16.4 7.6 12Z"/></symbol>
+      <symbol id="i-go" viewBox="0 0 24 24"><path d="M4.8 12h13.6M12.6 6l6 6-6 6"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.4 5.6 8 12l6.4 6.4"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.6 5.6 16 12l-6.4 6.4"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3c1.6 0 2.7.8 3.6 2.1l3.8 5.8c.9 1.3 2 2.1 3.6 2.1h3M3.5 17h3c1.6 0 2.7-.8 3.6-2.1l.6-.9M13.9 9.9l.6-.8C15.4 7.8 16.5 7 18.1 7H21"/><path d="M18.2 4.2 21 7l-2.8 2.8M18.2 14.2 21 17l-2.8 2.8"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></symbol>
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4.6H6.8A1.8 1.8 0 0 0 5 6.4v11.2a1.8 1.8 0 0 0 1.8 1.8H10"/><path d="M15 8.4 18.6 12 15 15.6M18.6 12H9.4"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.4 7A2.4 2.4 0 0 1 6.8 4.6h10.4A2.4 2.4 0 0 1 19.6 7v7.6a2.4 2.4 0 0 1-2.4 2.4h-6.1L6.6 20.4V17h-.2a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-crash" viewBox="0 0 24 24"><path d="M21 3.6 2.8 10.4l6.4 2.5 2.5 6.4L21 3.6z"/><path d="M9.2 12.9 21 3.6"/></symbol>
+      <symbol id="i-slots" viewBox="0 0 24 24"><rect x="3.8" y="5" width="4.6" height="14" rx="1.2"/><rect x="9.7" y="5" width="4.6" height="14" rx="1.2"/><rect x="15.6" y="5" width="4.6" height="14" rx="1.2"/></symbol>
+      <symbol id="i-roulette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.6v2.2M20.4 12h-2.2M12 20.4v-2.2M3.6 12h2.2M17.9 6.1l-1.5 1.5M17.9 17.9l-1.5-1.5M6.1 17.9l1.5-1.5M6.1 6.1l1.5 1.5"/></symbol>
+      <symbol id="i-blackjack" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M12 8.4 14.4 12 12 15.6 9.6 12Z"/></symbol>
+      <symbol id="i-plinko" viewBox="0 0 24 24"><circle cx="6" cy="6.2" r="1.3"/><circle cx="12" cy="6.2" r="1.3"/><circle cx="18" cy="6.2" r="1.3"/><circle cx="9" cy="11.4" r="1.3"/><circle cx="15" cy="11.4" r="1.3"/><circle cx="12" cy="16.6" r="1.3"/><path d="M4.5 20.2h15"/></symbol>
+      <symbol id="i-limbo" viewBox="0 0 24 24"><path d="M4 19.4h16"/><path d="M12 15.6V5"/><path d="M8 9l4-4 4 4"/></symbol>
+      <symbol id="i-hilo" viewBox="0 0 24 24"><path d="M8 19.5V5M4.6 8.4 8 5l3.4 3.4M16 4.5V19M12.6 15.6 16 19l3.4-3.4"/></symbol>
+      <symbol id="i-keno" viewBox="0 0 24 24"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="1.8"/><path d="M9.4 4.4v15.2M14.6 4.4v15.2M4.4 9.4h15.2M4.4 14.6h15.2"/></symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3"/><circle cx="8.8" cy="8.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="15.2" r="1.15" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-coinflip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.6"/></symbol>
+      <symbol id="i-mines" viewBox="0 0 24 24"><path d="M12 3.6 20.4 12 12 20.4 3.6 12Z"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-tower" viewBox="0 0 24 24"><path d="M5.4 20V5.4h13.2V20"/><path d="M4 20h16M5.4 10h13.2M5.4 15h13.2"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.4"/><path d="M7 10.2h.01M11 10.2h.01M15 10.2h.01M8.4 14h7.2"/></symbol>
+    </svg>
     <div class="app-shell">
       <header class="toprail">
-        <a class="brand" href="#/lobby" aria-label="Lumi Atelier — лобби" data-en-aria="Lumi Atelier — lobby">
+        <a class="brand" href="/" aria-label="LumiGame — лобби" data-en-aria="LumiGame: lobby">
           <span class="brand-mark" aria-hidden="true">L</span>
-          <span class="brand-word">LUMI<small>atelier</small></span>
+          <span class="brand-word">LumiGame</span>
         </a>
         <nav class="rail-nav" aria-label="Разделы клуба" data-en-aria="Club sections">
           <b id="page-label" class="sr-only">Лобби</b>
-          <a class="nav-link" href="#/lobby" data-route="lobby"><span class="nav-glyph" aria-hidden="true">◎</span><span data-en="Hall">Зал</span></a>
-          <a class="nav-link" href="#/history" data-route="history"><span class="nav-glyph" aria-hidden="true">◷</span><span data-en="History">История</span></a>
-          <a class="nav-link" href="#/wallet" data-route="wallet"><span class="nav-glyph" aria-hidden="true">◈</span><span data-en="Wallet">Кошелёк</span></a>
+          <a class="nav-link" href="/" data-route="lobby"><svg class="ico" aria-hidden="true"><use href="#i-hall"/></svg><span data-en="Hall">Зал</span></a>
+          <a class="nav-link" href="/history" data-route="history"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg><span data-en="History">История</span></a>
+          <a class="nav-link" href="/wallet" data-route="wallet"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span data-en="Wallet">Кошелёк</span></a>
         </nav>
         <div class="top-actions">
-          <div class="balance-pill" id="balance-pill" title="Баланс монет" data-en-title="Coin balance"><span class="balance-symbol" aria-hidden="true">◈</span><span id="coin-count">—</span><small data-en="COINS">МОНЕТ</small></div>
+          <div class="balance-pill" id="balance-pill" title="Баланс монет" data-en-title="Coin balance"><svg class="ico balance-symbol" aria-hidden="true"><use href="#i-coin"/></svg><span id="coin-count">—</span><small data-en="coins">монет</small></div>
           <div id="account-actions"><button class="button button-quiet" id="login-open" data-en="Sign in">Войти</button><button class="button button-primary" id="register-open" data-en="Create account">Создать аккаунт</button></div>
-          <div class="profile hidden" id="profile" tabindex="-1"><span class="avatar" id="avatar">L</span><span id="profile-name">Игрок</span><button class="logout-button" id="logout" aria-label="Выйти" data-en-aria="Sign out">↗</button></div>
+          <div class="profile hidden" id="profile" tabindex="-1"><span class="avatar" id="avatar">L</span><span id="profile-name">Игрок</span><button class="logout-button" id="logout" aria-label="Выйти" data-en-aria="Sign out"><svg class="ico" aria-hidden="true"><use href="#i-exit"/></svg></button></div>
           <div class="support" id="support">
             <button class="support-button" id="support-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="support-panel">
-              <span class="support-glyph" aria-hidden="true">✆</span><span class="support-label" data-en="Support">Поддержка</span><i class="support-alert" aria-hidden="true"></i>
+              <svg class="ico support-glyph" aria-hidden="true"><use href="#i-chat"/></svg><span class="support-label" data-en="Support">Поддержка</span><i class="support-alert" aria-hidden="true"></i>
             </button>
             <div class="support-panel hidden" id="support-panel" role="dialog" aria-labelledby="support-title">
               <header class="support-head">
                 <span class="support-avatar" aria-hidden="true">L</span>
-                <div class="support-meta"><b id="support-title" data-en="Lumi Support">Поддержка Lumi</b><small><i></i><span data-en="online · replies in a minute">на связи · ответ за минуту</span></small></div>
-                <button class="support-close" id="support-close" type="button" aria-label="Свернуть чат" data-en-aria="Minimize chat">×</button>
+                <div class="support-meta"><b id="support-title" data-en="Lumi Support">Поддержка Lumi</b><small><span data-en="reply in chat">ответ в чате</span></small></div>
+                <button class="support-close" id="support-close" type="button" aria-label="Свернуть чат" data-en-aria="Minimize chat"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
               </header>
               <div class="support-log" id="support-log" role="log" aria-live="polite" aria-label="Сообщения поддержки" data-en-aria="Support messages"></div>
               <div class="support-quick" id="support-quick" role="group" aria-label="Быстрые вопросы" data-en-aria="Quick questions">
@@ -54,7 +82,7 @@
               </div>
               <form class="support-form" id="support-form">
                 <input class="support-input" id="support-input" type="text" maxlength="300" autocomplete="off" placeholder="Напиши вопрос…" data-en-ph="Type your question…" aria-label="Сообщение в поддержку" data-en-aria="Message to support" required>
-                <button class="support-send" type="submit" aria-label="Отправить сообщение" data-en-aria="Send message">↗</button>
+                <button class="support-send" type="submit" aria-label="Отправить сообщение" data-en-aria="Send message"><svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></button>
               </form>
             </div>
           </div>
@@ -62,163 +90,143 @@
             <button type="button" data-lang="ru" aria-pressed="true" title="Русский" data-en-title="Russian">RU</button>
             <button type="button" data-lang="en" aria-pressed="false" title="English" data-en-title="English">EN</button>
           </div>
-          <button class="rail-all" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть список всех столов" data-en-aria="Open the list of all tables"><span data-en="Tables">Столы</span> <span aria-hidden="true">⊞</span></button>
+          <button class="rail-all" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть список всех столов" data-en-aria="Open the list of all tables"><span data-en="Tables">Столы</span><svg class="ico" aria-hidden="true"><use href="#i-index"/></svg></button>
         </div>
       </header>
       <div class="main-shell">
         <main class="content">
           <section class="view lobby-view" id="lobby-view">
-            <div class="lobby-hero">
-              <div class="hero-copy">
-                <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span data-en="THE HALL · 12 TABLES · OPEN">ЗАЛ · 12 СТОЛОВ · ОТКРЫТ</span></div>
-                <h1 data-en="LumiGame — online casino and games<br><span>Twelve tables, one entrance.</span>">LumiGame — онлайн-казино и игры<br><span>Двенадцать столов. Один вход.</span></h1>
-                <p data-en="The club is arranged like an atelier: the cover of the selected table on the left, the index of all twelve on the right. No grids, no tiles — just a list that leads straight into a game.">Клуб собран как витрина мастерской: слева — обложка выбранного стола, справа — индекс всех двенадцати. Никаких сеток и плиток: только список, который ведёт прямо в игру.</p>
-                <ul class="hero-facts">
-                  <li>
-                    <span class="fact-glyph" aria-hidden="true"><svg class="fact-ico" viewBox="0 0 24 24" focusable="false"><path d="M12 3.1 20.9 12 12 20.9 3.1 12Z"/><path d="M12 8.3 15.7 12 12 15.7 8.3 12Z"/></svg></span>
-                    <span class="fact-body">
-                      <b>12</b>
-                      <span data-en="tables in the hall">столов в зале</span>
-                      <small data-en="5 categories · one entrance">5 категорий · один вход</small>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="fact-glyph fact-glyph-clay" aria-hidden="true"><svg class="fact-ico fact-ico-solid" viewBox="0 0 24 24" focusable="false"><path d="M12 3C12.9 7.6 16.4 11.1 21 12 16.4 12.9 12.9 16.4 12 21 11.1 16.4 7.6 12.9 3 12 7.6 11.1 11.1 7.6 12 3Z"/></svg></span>
-                    <span class="fact-body">
-                      <b>500</b>
-                      <span data-en="welcome bonus coins">монет на старт</span>
-                      <small data-en="credited right after sign-up">начисляем сразу после регистрации</small>
-                    </span>
-                  </li>
-                  <li>
-                    <span class="fact-glyph fact-glyph-sage" aria-hidden="true"><svg class="fact-ico" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.9V12l3.7 2.4"/></svg></span>
-                    <span class="fact-body">
-                      <b>24 h</b>
-                      <span data-en="live pulse of the hall">живой пульс зала</span>
-                      <small data-en="rounds feed every 20 seconds">лента раундов каждые 20 секунд</small>
-                    </span>
-                  </li>
-                </ul>
+            <div class="hall">
+              <div class="hall-main">
+                <header class="lobby-head">
+                  <h1><span class="lobby-title" data-en="Hall">Зал</span> LumiGame<span class="lobby-sub" data-en="online casino and games">онлайн-казино и игры</span></h1>
+                </header>
+                <div class="hall-registry">
+                  <section class="hall-group hall-group-start" aria-labelledby="hall-group-start">
+                    <h2 class="hall-group-title" id="hall-group-start"><span data-en="Start here">С чего начать</span><span class="hall-group-count">2</span></h2>
+                    <a class="hall-row hall-row-lead" href="/game/crash" data-game="crash">
+                      <span class="hall-row-no">01</span>
+                      <span class="hall-row-name">Crash</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="multiplier, 7 seconds to bet">множитель, 7 секунд на ставку</span><span class="hall-row-tag"><i aria-hidden="true"></i><span data-en="live round">живой раунд</span></span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="Seven seconds to place a bet, then the plane takes off. The multiplier climbs while it flies, and it is on you to press «Cash out» in time. Wait too long and the round ends without you.">Семь секунд на ставку — и самолёт уходит вверх. Множитель растёт, пока он летит, а тебе остаётся успеть нажать «Забрать». Затянешь — раунд закончится без тебя.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row hall-row-lead" href="/game/slots" data-game="slots">
+                      <span class="hall-row-no">02</span>
+                      <span class="hall-row-name" data-en="Slots «Seven»">Слоты «Семёрка»</span>
+                      <span class="hall-row-meta"><svg class="ico hall-row-glyph" aria-hidden="true"><use href="#i-slots"/></svg><span class="hall-row-spec" data-en="three reels, up to 37×">три барабана, до 37×</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="Three reels and nothing extra: no bonus lines, no free spins. A pair of matching symbols simply returns the stake, and a triple pays — from 15× for regular symbols up to 37× for sevens.">Три барабана и ничего лишнего: ни бонусных линий, ни фриспинов. Пара одинаковых символов просто возвращает ставку, а тройка платит — от 15× за обычные до 37× за семёрки.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                  </section>
+                  <section class="hall-group hall-group-mult" aria-labelledby="hall-group-mult">
+                    <h2 class="hall-group-title" id="hall-group-mult"><span data-en="Multipliers">Множитель</span><span class="hall-group-count">2</span></h2>
+                    <a class="hall-row" href="/game/plinko" data-game="plinko">
+                      <span class="hall-row-no">03</span>
+                      <span class="hall-row-name" data-en="Plinko">Плинко</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="rows and buckets">ряды и корзины</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="The ball drops through rows of pegs, and at every step the server decides left or right. A taller board means more buckets and a wider spread of payouts.">Шарик падает сквозь ряды штырьков, и на каждом шаге сервер решает, уйти влево или вправо. Чем выше доска, тем больше корзин и тем шире разброс выплат.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/limbo" data-game="limbo">
+                      <span class="hall-row-no">04</span>
+                      <span class="hall-row-name" data-en="Limbo">Лимбо</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="target multiplier">целевой множитель</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="You name the multiplier you want and start the round. The result lands at or above it and the stake comes back multiplied by that target. Below it, the stake stays with the table.">Ты называешь множитель, который хочешь взять, и запускаешь раунд. Выпало не ниже цели — ставка возвращается умноженной на неё. Ниже — ставка остаётся у стола.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                  </section>
+                  <section class="hall-group hall-group-chance" aria-labelledby="hall-group-chance">
+                    <h2 class="hall-group-title" id="hall-group-chance"><span data-en="Wheel, dice, coins">Колесо, кубики, монеты</span><span class="hall-group-count">3</span></h2>
+                    <a class="hall-row" href="/game/roulette" data-game="roulette">
+                      <span class="hall-row-no">05</span>
+                      <span class="hall-row-name" data-en="Roulette">Рулетка</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="wheel 0–36, colour or parity">колесо 0–36, цвет или чётность</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="A European wheel: 37 pockets, from zero to thirty-six. You bet on colour or parity — and the green zero counts as neither even nor odd.">Европейское колесо: 37 лунок, от нуля до тридцати шести. Ставить можно на цвет или на чётность — зелёный ноль при этом не считается ни чётным, ни нечётным.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/dice" data-game="dice">
+                      <span class="hall-row-no">06</span>
+                      <span class="hall-row-name" data-en="Dice">Кости</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="sum of three dice, 1.98× or 2.64×">сумма трёх кубиков, 1,98× или 2,64×</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="Three dice hit the tray, and you pick a side: «Over 10» pays 1.98×, «Under 10» pays 2.64×. Roll exactly ten and both bets lose.">Бросаются три кубика, ты выбираешь сторону: «Больше 10» платит 1,98×, «Меньше 10» — 2,64×. Ровно десять — и обе ставки проиграны.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/coinflip" data-game="coinflip">
+                      <span class="hall-row-no">07</span>
+                      <span class="hall-row-name" data-en="Coin flip">Монетка</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="heads or tails, 1.98×">орёл или решка, 1,98×</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="The server tosses the coin; the side you call pays 1.98×.">Монету бросает сервер, а угаданная сторона приносит 1,98× ставки.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                  </section>
+                  <section class="hall-group" aria-labelledby="hall-group-cards">
+                    <h2 class="hall-group-title" id="hall-group-cards"><span data-en="Cards">Карты</span><span class="hall-group-count">2</span></h2>
+                    <a class="hall-row" href="/game/blackjack" data-game="blackjack">
+                      <span class="hall-row-no">08</span>
+                      <span class="hall-row-name" data-en="Blackjack">Блэкджек</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="six decks, dealer stands on 17">шесть колод, дилер стоит на 17</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="The goal is simple: get closer to 21 than the dealer without busting. He stands on 17, a two-card blackjack pays 3:2, and a tie returns the stake.">Цель простая: набрать ближе к 21, чем дилер, и не перебрать. На 17 он останавливается, блэкджек с двух карт платит 3:2, при равенстве ставка возвращается.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/hilo" data-game="hilo">
+                      <span class="hall-row-no">09</span>
+                      <span class="hall-row-name" data-en="Hi-Lo">Выше / ниже</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="rank of the next card">ранг следующей карты</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="A card is already on the table, and you say what the next one will be — higher or lower. Ranks run from ace up to king; an equal card returns the stake.">На столе уже лежит карта, и ты говоришь, какая будет следующая — старше или младше. Ранг идёт от туза до короля; придёт та же — ставка вернётся.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                  </section>
+                  <section class="hall-group hall-group-field" aria-labelledby="hall-group-field">
+                    <h2 class="hall-group-title" id="hall-group-field"><span data-en="Numbers, cells, floors">Числа, клетки, этажи</span><span class="hall-group-count">3</span></h2>
+                    <a class="hall-row" href="/game/keno" data-game="keno">
+                      <span class="hall-row-no">10</span>
+                      <span class="hall-row-name" data-en="Keno">Кено</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="field 12–24, draw of 5">поле 12–24, розыгрыш 5 чисел</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="A field of 12 to 24 cells, and you mark up to five numbers. The draw opens five numbers; the more matches, the bigger the multiplier.">Поле от 12 до 24 клеток, отметить можно до пяти чисел. Розыгрыш открывает пять номеров, и чем больше совпадений, тем крупнее коэффициент.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/mines" data-game="mines">
+                      <span class="hall-row-no">11</span>
+                      <span class="hall-row-name" data-en="Mines">Мины</span>
+                      <span class="hall-row-meta"><span class="hall-row-spec" data-en="5×5 field, 1 to 24 mines">поле 5×5, от 1 до 24 мин</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="A 5×5 field and anywhere from one to twenty-four mines. You open cells one by one, the multiplier grows with every step, and you can take the money at any point — as long as you have not hit a mine. The mines are shuffled again before every round, so memorising cells gets you nowhere.">Поле 5×5 и от одной до двадцати четырёх мин. Открываешь клетки по одной, множитель растёт с каждым шагом, а забрать деньги можно в любой момент — пока не попал на мину. Мины раскладываются заново перед каждым раундом, так что запоминать клетки смысла нет.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                    <a class="hall-row" href="/game/tower" data-game="tower">
+                      <span class="hall-row-no">12</span>
+                      <span class="hall-row-name" data-en="Tower">Башня</span>
+                      <span class="hall-row-meta"><svg class="ico hall-row-glyph" aria-hidden="true"><use href="#i-tower"/></svg><span class="hall-row-spec" data-en="8 floors, 2 tiles each">8 этажей, по 2 плитки</span><span class="hall-row-live" hidden></span></span>
+                      <span class="hall-row-desc" data-en="Eight floors with two tiles on each: one safe, one a trap. Clear a floor and the multiplier goes up — though you can stop and take the payout whenever you like.">Восемь этажей, на каждом по две плитки: одна безопасная, вторая — западня. Прошёл этаж — множитель выше, но и остановиться можно в любой момент.</span>
+                      <span class="hall-row-go" aria-hidden="true"></span>
+                    </a>
+                  </section>
+                </div>
               </div>
-              <aside class="hero-ledger" aria-label="Сводка зала" data-en-aria="Hall summary">
-                <div class="ledger-head"><span data-en="HALL LEDGER">ВЕДОМОСТЬ ЗАЛА</span><b>24 h</b></div>
-                <ol class="pulse-ticker" id="pulse-ticker"><li class="pulse-ticker-empty" data-en="The hall is waking up…">Зал просыпается…</li></ol>
+              <aside class="hall-rail" aria-labelledby="rail-title">
+                <h2 class="rail-title" id="rail-title" data-en="Club, last 24 hours">Клуб за сутки</h2>
+                <p class="rail-state" id="club-status"><span class="status-dot" aria-hidden="true"></span><span id="rail-state-text" data-en="Looking into the last 24 hours…">Заглядываем в сводку за сутки…</span></p>
+                <p class="rail-lead" id="rail-lead"><strong id="metric-rounds">—</strong><span data-en="rounds today">раундов сегодня</span></p>
+                <p class="rail-lead-empty" id="rail-lead-empty" hidden><span data-en="Nobody has played at the tables today yet.">Сегодня за столами ещё никто не играл.</span><a class="rail-cta" href="/game/crash"><span data-en="Take a seat">Сядь за стол</span></a></p>
+                <dl class="rail-stats" id="rail-stats">
+                  <div class="rail-stat"><dt data-en="Players in 24 h">Игроков за сутки</dt><dd id="metric-players">—</dd></div>
+                  <div class="rail-stat rail-stat-best"><dt data-en="Best win">Лучший занос</dt><dd id="metric-best">—</dd></div>
+                </dl>
+                <h3 class="rail-sub" data-en="Latest rounds">Последние раунды</h3>
+                <ol class="pulse-ticker" id="pulse-ticker" aria-live="polite"><li class="pulse-ticker-skeleton" aria-hidden="true"></li><li class="pulse-ticker-skeleton" aria-hidden="true"></li><li class="pulse-ticker-skeleton" aria-hidden="true"></li></ol>
+                <div class="rail-more">
+                  <h3 class="rail-sub" data-en="Where to look next">Куда смотреть дальше</h3>
+                  <a class="rail-link" href="/games"><span data-en="All twelve tables">Все двенадцать столов</span><small data-en="rules and numbers">правила и цифры</small></a>
+                  <a class="rail-link" href="/blog"><span data-en="Blog">Блог</span><small data-en="math and breakdowns">математика и разборы</small></a>
+                  <a class="rail-link" href="/#how-to-start"><span data-en="How the club works">Как устроен клуб</span><small data-en="sign-up and payouts">вход и выплаты</small></a>
+                </div>
               </aside>
             </div>
-            <div class="vitrine">
-              <article class="vitrine-cover" id="orbit-core" aria-live="polite">
-                <div class="cover-topline">
-                  <span class="cover-badge" id="core-badge" data-en="Table selected">Стол выбран</span>
-                  <span class="cover-no" id="core-index">01</span>
-                </div>
-                <div class="cover-art" id="core-art" aria-hidden="true">✈</div>
-                <div class="cover-body">
-                  <div class="cover-cat" id="core-cat" data-en="MULTIPLIER GAME">ИГРА НА КОЭФФИЦИЕНТ</div>
-                  <h2 class="cover-title" id="core-title">Crash</h2>
-                  <p class="cover-desc" id="core-desc" data-en="Watch the flight and cash out before the plane disappears.">Следи за полётом и забирай выигрыш до того, как самолёт исчезнет.</p>
-                  <dl class="cover-stats">
-                    <div><dt data-en="rounds · 24 h">раундов · 24 ч</dt><dd id="core-rounds">—</dd></div>
-                    <div><dt data-en="best win">лучший занос</dt><dd id="core-best">—</dd></div>
-                  </dl>
-                </div>
-                <a class="cover-play" id="core-play" href="#/game/crash"><span data-en="Take a seat">Сесть за стол</span><i aria-hidden="true">↗</i></a>
-              </article>
-              <div class="vitrine-side">
-                <div class="side-head"><span data-en="TABLE INDEX">ИНДЕКС СТОЛОВ</span><b>12</b></div>
-                <nav class="index-list" id="orbit-wheel" aria-label="Индекс столов" data-en-aria="Table index">
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/crash" data-game="crash" data-game-link="crash" data-art="✈" data-accent="199,122,94">
-                    <span class="slip-no">01</span><span class="slip-glyph" aria-hidden="true">✈</span>
-                    <span class="slip-body"><b class="slip-name">Crash</b><small class="slip-cat" data-en="multiplier">коэффициент</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/slots" data-game="slots" data-game-link="slots" data-art="7" data-accent="201,167,95">
-                    <span class="slip-no">02</span><span class="slip-glyph" aria-hidden="true">7</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Slots">Слоты</b><small class="slip-cat" data-en="reels">барабаны</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/roulette" data-game="roulette" data-game-link="roulette" data-art="◉" data-accent="163,87,95">
-                    <span class="slip-no">03</span><span class="slip-glyph" aria-hidden="true">◉</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Roulette">Рулетка</b><small class="slip-cat" data-en="wheel">колесо</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/blackjack" data-game="blackjack" data-game-link="blackjack" data-art="A" data-accent="125,154,144">
-                    <span class="slip-no">04</span><span class="slip-glyph" aria-hidden="true">A</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Blackjack">Блэкджек</b><small class="slip-cat" data-en="cards">карты</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/plinko" data-game="plinko" data-game-link="plinko" data-art="⠿" data-accent="110,143,166">
-                    <span class="slip-no">05</span><span class="slip-glyph" aria-hidden="true">⠿</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Plinko">Плинко</b><small class="slip-cat" data-en="drop">падение</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/limbo" data-game="limbo" data-game-link="limbo" data-art="∞" data-accent="155,125,158">
-                    <span class="slip-no">06</span><span class="slip-glyph" aria-hidden="true">∞</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Limbo">Лимбо</b><small class="slip-cat" data-en="target">порог</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/hilo" data-game="hilo" data-game-link="hilo" data-art="⇅" data-accent="185,138,78">
-                    <span class="slip-no">07</span><span class="slip-glyph" aria-hidden="true">⇅</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Hi-Lo">Выше / ниже</b><small class="slip-cat" data-en="guess">прогноз</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/keno" data-game="keno" data-game-link="keno" data-art="▦" data-accent="138,163,126">
-                    <span class="slip-no">08</span><span class="slip-glyph" aria-hidden="true">▦</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Keno">Кено</b><small class="slip-cat" data-en="numbers">числа</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/dice" data-game="dice" data-game-link="dice" data-art="⚄" data-accent="141,144,180">
-                    <span class="slip-no">09</span><span class="slip-glyph" aria-hidden="true">⚄</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Dice">Кости</b><small class="slip-cat" data-en="sum">сумма</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/coinflip" data-game="coinflip" data-game-link="coinflip" data-art="✦" data-accent="194,162,95">
-                    <span class="slip-no">10</span><span class="slip-glyph" aria-hidden="true">✦</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Coin flip">Монетка</b><small class="slip-cat" data-en="sides">стороны</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/mines" data-game="mines" data-game-link="mines" data-art="◆" data-accent="176,106,82">
-                    <span class="slip-no">11</span><span class="slip-glyph" aria-hidden="true">◆</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Mines">Мины</b><small class="slip-cat" data-en="field">поле</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                  <a class="index-slip orbit-node game-nav-link" href="#/game/tower" data-game="tower" data-game-link="tower" data-art="⌃" data-accent="127,156,149">
-                    <span class="slip-no">12</span><span class="slip-glyph" aria-hidden="true">⌃</span>
-                    <span class="slip-body"><b class="slip-name" data-en="Tower">Башня</b><small class="slip-cat" data-en="floors">этажи</small></span>
-                    <i class="slip-heat" aria-hidden="true"></i><span class="slip-go" aria-hidden="true">↗</span>
-                  </a>
-                </nav>
-                <div class="vitrine-rail">
-                  <button class="rail-arrow" id="orbit-prev" type="button" aria-label="Предыдущий стол" data-en-aria="Previous table">←</button>
-                  <button class="rail-spin" id="orbit-random" type="button"><span data-en="Random table">Случайный стол</span> <i aria-hidden="true">⟳</i></button>
-                  <button class="rail-arrow" id="orbit-next" type="button" aria-label="Следующий стол" data-en-aria="Next table">→</button>
-                </div>
-              </div>
-            </div>
-            <section class="pulse-deck">
-              <div class="deck-head">
-                <div>
-                  <div class="eyebrow" data-en="CLUB PULSE · 24 HOURS">ПУЛЬС КЛУБА · 24 ЧАСА</div>
-                  <h2 class="deck-title" data-en="What is happening in the hall">Что сейчас происходит в зале</h2>
-                </div>
-                <div class="deck-metrics">
-                  <span class="metric"><b id="metric-rounds">—</b><small data-en="rounds">раундов</small></span>
-                  <span class="metric"><b id="metric-players">—</b><small data-en="players">игроков</small></span>
-                  <span class="metric metric-best"><b id="metric-best">—</b><small data-en="best win">лучший занос</small></span>
-                </div>
-              </div>
-              <ol class="pulse-feed" id="pulse-feed" aria-live="polite">
-                <li class="pulse-feed-empty" data-en="As soon as a round is played, it appears here.">Как только в клубе сыграют раунд, он появится здесь.</li>
-              </ol>
-              <div class="deck-foot">
-                <p class="deck-note"><span aria-hidden="true">✳</span><span data-en="The feed is built from real club rounds: nicknames are partially hidden, stakes are never published.">Лента строится из реальных раундов клуба: никнеймы показаны частично, ставки не публикуются.</span></p>
-                <button class="deck-all" id="deck-all" type="button" data-open-nav><span data-en="All tables as a list">Все столы списком</span> <span aria-hidden="true">⊞</span></button>
-              </div>
-            </section>
             <!-- seo:lobby-section -->
           </section>
           <section class="view game-view hidden" id="game-view">
             <div class="game-head">
-              <a href="#/lobby" class="back-link">← <span data-en="All tables">Все столы</span></a>
+              <a href="/" class="back-link"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg><span data-en="All tables">Все столы</span></a>
               <div class="game-title-block">
                 <div class="eyebrow" id="game-category">ИГРОВОЙ ЗАЛ</div>
                 <h1 id="game-title">Crash</h1>
@@ -227,7 +235,7 @@
               </div>
               <div class="game-high-chips">
                 <span class="table-spec table-spec-stake" id="table-limit-chip"><span class="table-spec-key" data-en="Stake">Ставка</span><span class="table-spec-value">ОТ 1 МОНЕТЫ ДО БАЛАНСА</span></span>
-                <span class="table-spec table-spec-format" id="table-format-chip"><span class="table-spec-key" data-en="Format">Формат</span><span class="table-spec-value">МНОЖИТЕЛЬ · ЖИВОЙ РАУНД</span></span>
+                <span class="table-spec table-spec-format" id="table-format-chip"><span class="table-spec-key" data-en="Format">Формат</span><span class="table-spec-value">МНОЖИТЕЛЬ, ЖИВОЙ РАУНД</span></span>
               </div>
             </div>
             <div class="game-layout">
@@ -240,11 +248,11 @@
                 <div class="panel-heading"><div><span class="eyebrow" data-en="YOUR MOVE">ТВОЙ ХОД</span><h2 id="bet-panel-title" data-en="Place your stake">Сделай ставку</h2></div><span class="panel-mark" aria-hidden="true">01</span></div>
                 <label class="bet-label" for="bet" data-en="Stake size">Размер ставки</label>
                 <div class="bet-input-row"><input id="bet" type="number" value="50" min="1" max="360287970189" step="1" inputmode="numeric"><span data-en="COINS">МОНЕТ</span></div>
-                <div class="bet-boundaries"><button type="button" data-bet-boundary="min">MIN · 1</button><button type="button" data-bet-boundary="max" data-en="MAX · BALANCE">MAX · БАЛАНС</button></div>
+                <div class="bet-boundaries"><button type="button" data-bet-boundary="min">MIN: 1</button><button type="button" data-bet-boundary="max" data-en="MAX: BALANCE">MAX: БАЛАНС</button></div>
                 <div class="bet-presets"><button type="button" data-bet-scale="0.5" aria-label="Уменьшить ставку вдвое" data-en-aria="Halve the stake">÷2</button><button type="button" data-bet="25">25</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="250">250</button><button type="button" data-bet-scale="2" aria-label="Удвоить ставку" data-en-aria="Double the stake">×2</button></div>
                 <div class="option-control hidden" id="option-control"><span id="option-label" data-en="PICK AN OPTION">ВЫБЕРИ ВАРИАНТ</span><div id="options" role="group" aria-labelledby="option-label"></div></div>
-                <button class="button button-primary play-button" id="play-button"><span data-en="Play">Играть</span> <span aria-hidden="true">↗</span></button>
-                <p class="panel-shortcuts"><span aria-hidden="true">⌨</span><span data-en="SPACE — play · 1–4 — stake">ПРОБЕЛ — играть · 1–4 — ставка</span></p>
+                <button class="button button-primary play-button" id="play-button"><span data-en="Play">Играть</span> <svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></button>
+                <p class="panel-shortcuts"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><span data-en="SPACE to play, 1–4 to set stake">ПРОБЕЛ — играть, 1–4 — ставка</span></p>
               </aside>
             </div>
           </section>
@@ -258,7 +266,7 @@
               <div class="hs-item"><span data-en="Rounds finished">Завершено раундов</span><b id="history-rounds">0</b></div>
               <div class="hs-item hs-item-wide"><span data-en="Shown on screen">Показано на экране</span><b id="history-shown">0</b></div>
             </div>
-            <div class="history-list" id="recent-list" aria-live="polite"><div class="history-empty" data-en="Play your first round — it will appear here.">Сыграй первый раунд — он появится здесь.</div></div>
+            <div class="history-list" id="recent-list" aria-live="polite"><div class="history-empty" data-en="Play your first round and it will appear here.">Сыграй первый раунд — он появится здесь.</div></div>
             <p class="wallet-feedback" id="history-error" aria-live="polite"></p>
             <button class="button button-quiet hidden" id="history-more" type="button" data-en="Show more">Показать ещё</button>
           </section>
@@ -267,15 +275,15 @@
             <div class="wallet-guest" id="wallet-guest">
               <div class="eyebrow" data-en="ACCOUNT ONLY">ТОЛЬКО С АККАУНТОМ</div>
               <h1 data-en="The wallet opens after sign-in">Кошелёк открывается после входа</h1>
-              <p data-en="Balance, top-ups by QR and withdrawal requests are tied to your account. Create one or sign in — the coins already on the balance stay with you.">Баланс, пополнение по QR и заявки на вывод привязаны к аккаунту. Создай его или войди — монеты на балансе останутся с тобой.</p>
+              <p data-en="Balance, top-ups by QR and withdrawal requests are tied to your account. Create one or sign in: the coins already on the balance stay with you.">Баланс, пополнение по QR и заявки на вывод привязаны к аккаунту. Создай его или войди — монеты на балансе останутся с тобой.</p>
               <div class="wallet-guest-actions">
-                <button class="button button-primary" id="wallet-guest-register" type="button"><span data-en="Create account">Создать аккаунт</span> <span aria-hidden="true">↗</span></button>
+                <button class="button button-primary" id="wallet-guest-register" type="button"><span data-en="Create account">Создать аккаунт</span> <svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></button>
                 <button class="button wallet-guest-login" id="wallet-guest-login" type="button" data-en="Sign in">Войти</button>
               </div>
               <ul class="wallet-guest-list">
-                <li><span aria-hidden="true">◈</span><span data-en="The 500-coin welcome bonus lands right after sign-up.">Приветственный бонус 500 монет зачисляется сразу после регистрации.</span></li>
-                <li><span aria-hidden="true">◈</span><span data-en="Top-ups are confirmed by an administrator, withdrawal requests freeze coins until a decision.">Пополнение подтверждает администратор, заявки на вывод замораживают монеты до решения.</span></li>
-                <li><span aria-hidden="true">◈</span><span data-en="Game results and balance history stay on the server.">Результаты игр и история баланса хранятся на сервере.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span data-en="The 500-coin welcome bonus lands right after sign-up.">Приветственный бонус 500 монет зачисляется сразу после регистрации.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span data-en="Top-ups are confirmed by an administrator, withdrawal requests freeze coins until a decision.">Пополнение подтверждает администратор, заявки на вывод замораживают монеты до решения.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span data-en="Game results and balance history stay on the server.">Результаты игр и история баланса хранятся на сервере.</span></li>
               </ul>
             </div>
             <div class="wallet-body" id="wallet-body">
@@ -285,18 +293,18 @@
               <p data-en="Top-ups are confirmed by an administrator. Withdrawal requests freeze the coins until a decision is made.">Пополнение подтверждает администратор. Заявки на вывод временно замораживают монеты до решения.</p>
             </div>
             <div class="wallet-balance-summary">
-              <article class="wallet-summary-main"><span data-en="TOTAL BALANCE">ОБЩИЙ БАЛАНС</span><strong id="wallet-main">—</strong><small data-en="coins · one account">монет · один счёт</small></article>
-              <article><span data-en="FROZEN">ЗАМОРОЖЕНО</span><strong id="wallet-frozen">—</strong><small data-en="coins · withdrawal requests">монет · заявки на вывод</small></article>
+              <article class="wallet-summary-main"><span data-en="TOTAL BALANCE">ОБЩИЙ БАЛАНС</span><strong id="wallet-main">—</strong><small data-en="coins, one account">монет, один счёт</small></article>
+              <article><span data-en="FROZEN">ЗАМОРОЖЕНО</span><strong id="wallet-frozen">—</strong><small data-en="coins, withdrawal requests">монет, заявки на вывод</small></article>
             </div>
             <div class="wallet-grid">
               <section class="wallet-card">
-                <div class="eyebrow" data-en="TOP-UP · SBP">ПОПОЛНЕНИЕ · СБП</div><h2 data-en="Transfer by QR code">Перевод по QR-коду</h2>
+                <div class="eyebrow" data-en="TOP-UP VIA SBP">ПОПОЛНЕНИЕ ЧЕРЕЗ СБП</div><h2 data-en="Transfer by QR code">Перевод по QR-коду</h2>
                 <p class="wallet-hint" data-en="Open the QR code in your banking app. After the transfer an administrator credits the coins manually.">Открой QR-код в приложении банка. После перевода администратор вручную начислит монеты на аккаунт.</p>
                 <button class="button button-primary" id="open-sbp-topup" type="button" data-en="Show QR code">Показать QR-код</button>
                 <p class="wallet-feedback" id="deposit-feedback" aria-live="polite"></p>
               </section>
               <form class="wallet-card" id="withdraw-form">
-                <div class="eyebrow" data-en="WITHDRAWAL · ADMIN CONFIRMATION">ВЫВОД · ПОДТВЕРЖДЕНИЕ АДМИНИСТРАТОРА</div><h2 data-en="Withdrawal request">Заявка на вывод</h2>
+                <div class="eyebrow" data-en="WITHDRAWAL, ADMIN CONFIRMATION">ВЫВОД, ПОДТВЕРЖДЕНИЕ АДМИНИСТРАТОРА</div><h2 data-en="Withdrawal request">Заявка на вывод</h2>
                 <label for="withdraw-amount" data-en="Amount, coins">Сумма, монет</label><input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="Например, 100" data-en-ph="For example, 100" required>
                 <p class="wallet-hint" id="withdraw-hint" data-en="The amount leaves the available balance immediately and stays under «Frozen» until the administrator decides.">Сумма сразу уходит из доступного баланса и висит в «Заморожено» до решения администратора.</p>
                 <button class="button button-primary" type="submit" data-en="Submit request">Подать заявку</button>
@@ -306,7 +314,7 @@
             </div>
           </section>
         </main>
-        <footer class="footer"><span>LUMI ATELIER <i>·</i> <span data-en="GAMING CLUB">ИГРОВОЙ КЛУБ</span></span><!-- seo:footer-links --><span data-en="Account history and settings">История и настройки аккаунта</span></footer>
+        <footer class="footer"><span class="footer-brand"><span>LUMIGAME</span><span data-en="GAMING CLUB">ИГРОВОЙ КЛУБ</span></span><!-- seo:footer-links --><span data-en="Account history and settings">История и настройки аккаунта</span></footer>
       </div>
       <aside class="sidebar" id="sidebar" aria-label="Все столы клуба" data-en-aria="All club tables">
         <div class="sheet-head">
@@ -314,7 +322,7 @@
             <div class="eyebrow" data-en="HALL INDEX">ИНДЕКС ЗАЛА</div>
             <h2 data-en="All tables">Все столы</h2>
           </div>
-          <button class="sheet-close" type="button" data-close-nav aria-label="Закрыть список столов" data-en-aria="Close the table list">×</button>
+          <button class="sheet-close" type="button" data-close-nav aria-label="Закрыть список столов" data-en-aria="Close the table list"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <div class="sheet-settings">
           <div class="sheet-settings-copy">
@@ -326,89 +334,97 @@
             <button type="button" data-lang="en" aria-pressed="false" title="English" data-en-title="English"><span data-en="English">English</span><i aria-hidden="true">EN</i></button>
           </div>
         </div>
-        <div class="catalog-filters" role="group" aria-label="Фильтр игр" data-en-aria="Game filter">
-          <button class="catalog-filter active" type="button" data-filter="all" aria-pressed="true"><span data-en="All games">Все игры</span> <span>12</span></button>
-          <button class="catalog-filter" type="button" data-filter="action" aria-pressed="false" data-en="Dynamic">Динамика</button>
-          <button class="catalog-filter" type="button" data-filter="table" aria-pressed="false" data-en="Tables">Столы</button>
-          <button class="catalog-filter" type="button" data-filter="cards" aria-pressed="false" data-en="Cards">Карты</button>
-          <button class="catalog-filter" type="button" data-filter="strategy" aria-pressed="false" data-en="Strategy">Стратегия</button>
-        </div>
-        <div class="game-catalog">
-          <a class="catalog-card card-crash" href="#/game/crash" data-game="crash" data-category="action">
-            <span class="catalog-no">01</span><span class="catalog-glyph" aria-hidden="true">✈</span>
-            <span class="catalog-copy"><span class="catalog-title">Crash</span><span class="catalog-sub" data-en="Cash out before the jump">Забери до взлёта</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-slots" href="#/game/slots" data-game="slots" data-category="table">
-            <span class="catalog-no">02</span><span class="catalog-glyph" aria-hidden="true">7</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Slots">Слоты</span><span class="catalog-sub" data-en="Catch the combination">Поймай комбинацию</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-roulette" href="#/game/roulette" data-game="roulette" data-category="table">
-            <span class="catalog-no">03</span><span class="catalog-glyph" aria-hidden="true">◉</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Roulette">Рулетка</span><span class="catalog-sub" data-en="Red or black?">Красное или чёрное?</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-blackjack" href="#/game/blackjack" data-game="blackjack" data-category="cards">
-            <span class="catalog-no">04</span><span class="catalog-glyph" aria-hidden="true">A</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Blackjack">Блэкджек</span><span class="catalog-sub" data-en="Play against the dealer">Сыграй против дилера</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-plinko" href="#/game/plinko" data-game="plinko" data-category="action">
-            <span class="catalog-no">05</span><span class="catalog-glyph" aria-hidden="true">⠿</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Plinko">Плинко</span><span class="catalog-sub" data-en="Bounces decide the path">Путь решают отскоки</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-limbo" href="#/game/limbo" data-game="limbo" data-category="action">
-            <span class="catalog-no">06</span><span class="catalog-glyph" aria-hidden="true">∞</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Limbo">Лимбо</span><span class="catalog-sub" data-en="Test your threshold">Проверь свой порог</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-hilo" href="#/game/hilo" data-game="hilo" data-category="cards">
-            <span class="catalog-no">07</span><span class="catalog-glyph" aria-hidden="true">⇅</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Hi-Lo">Выше / ниже</span><span class="catalog-sub" data-en="Guess the next card">Угадай следующую карту</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-keno" href="#/game/keno" data-game="keno" data-category="strategy">
-            <span class="catalog-no">08</span><span class="catalog-glyph" aria-hidden="true">▦</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Keno">Кено</span><span class="catalog-sub" data-en="Set the field and pick numbers">Настрой поле и выбери числа</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-dice" href="#/game/dice" data-game="dice" data-category="table">
-            <span class="catalog-no">09</span><span class="catalog-glyph" aria-hidden="true">⚄</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Dice">Кости</span><span class="catalog-sub" data-en="Over or under ten">Больше или меньше 10</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-coin" href="#/game/coinflip" data-game="coinflip" data-category="table">
-            <span class="catalog-no">10</span><span class="catalog-glyph" aria-hidden="true">✦</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Coin flip">Монетка</span><span class="catalog-sub" data-en="Heads or tails?">Орёл или решка?</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-mines" href="#/game/mines" data-game="mines" data-category="strategy">
-            <span class="catalog-no">11</span><span class="catalog-glyph" aria-hidden="true">◆</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Mines">Мины</span><span class="catalog-sub" data-en="Open a safe cell">Открой безопасное поле</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
-          <a class="catalog-card card-tower" href="#/game/tower" data-game="tower" data-category="strategy">
-            <span class="catalog-no">12</span><span class="catalog-glyph" aria-hidden="true">⌃</span>
-            <span class="catalog-copy"><span class="catalog-title" data-en="Tower">Башня</span><span class="catalog-sub" data-en="Climb floor by floor">Поднимайся этаж за этажом</span></span>
-            <span class="catalog-arrow" aria-hidden="true"></span>
-          </a>
+        <div class="game-catalog" id="game-catalog">
+          <section class="catalog-group" aria-labelledby="cat-group-start">
+            <h3 class="catalog-group-title" id="cat-group-start"><span data-en="Start here">С чего начать</span><span class="catalog-group-count">2</span></h3>
+            <a class="catalog-card card-crash catalog-card-lead" href="/game/crash" data-game="crash" data-category="action">
+              <span class="catalog-no">01</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-crash"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title">Crash</span><span class="catalog-sub" data-en="multiplier, live round">множитель, живой раунд</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-slots catalog-card-lead" href="/game/slots" data-game="slots" data-category="table">
+              <span class="catalog-no">02</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-slots"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Slots «Seven»">Слоты «Семёрка»</span><span class="catalog-sub" data-en="three reels, up to 37×">три барабана, до 37×</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+          </section>
+          <section class="catalog-group" aria-labelledby="cat-group-mult">
+            <h3 class="catalog-group-title" id="cat-group-mult"><span data-en="Multipliers">Множитель</span><span class="catalog-group-count">2</span></h3>
+            <a class="catalog-card card-plinko" href="/game/plinko" data-game="plinko" data-category="action">
+              <span class="catalog-no">03</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-plinko"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Plinko">Плинко</span><span class="catalog-sub" data-en="rows and buckets">ряды и корзины</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-limbo" href="/game/limbo" data-game="limbo" data-category="action">
+              <span class="catalog-no">04</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-limbo"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Limbo">Лимбо</span><span class="catalog-sub" data-en="target multiplier">целевой множитель</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+          </section>
+          <section class="catalog-group" aria-labelledby="cat-group-chance">
+            <h3 class="catalog-group-title" id="cat-group-chance"><span data-en="Wheel, dice, coins">Колесо, кубики, монеты</span><span class="catalog-group-count">3</span></h3>
+            <a class="catalog-card card-roulette" href="/game/roulette" data-game="roulette" data-category="table">
+              <span class="catalog-no">05</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-roulette"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Roulette">Рулетка</span><span class="catalog-sub" data-en="wheel 0–36, colour or parity">колесо 0–36, цвет или чётность</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-dice" href="/game/dice" data-game="dice" data-category="table">
+              <span class="catalog-no">06</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-dice"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Dice">Кости</span><span class="catalog-sub" data-en="sum of three dice, 1.98× or 2.64×">сумма трёх кубиков, 1,98× или 2,64×</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-coin" href="/game/coinflip" data-game="coinflip" data-category="table">
+              <span class="catalog-no">07</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-coinflip"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Coin flip">Монетка</span><span class="catalog-sub" data-en="heads or tails, 1.98×">орёл или решка, 1,98×</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+          </section>
+          <section class="catalog-group" aria-labelledby="cat-group-cards">
+            <h3 class="catalog-group-title" id="cat-group-cards"><span data-en="Cards">Карты</span><span class="catalog-group-count">2</span></h3>
+            <a class="catalog-card card-blackjack" href="/game/blackjack" data-game="blackjack" data-category="cards">
+              <span class="catalog-no">08</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-blackjack"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Blackjack">Блэкджек</span><span class="catalog-sub" data-en="six decks, dealer stands on 17">шесть колод, дилер стоит на 17</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-hilo" href="/game/hilo" data-game="hilo" data-category="cards">
+              <span class="catalog-no">09</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-hilo"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Hi-Lo">Выше / ниже</span><span class="catalog-sub" data-en="rank of the next card">ранг следующей карты</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+          </section>
+          <section class="catalog-group" aria-labelledby="cat-group-field">
+            <h3 class="catalog-group-title" id="cat-group-field"><span data-en="Numbers, cells, floors">Числа, клетки, этажи</span><span class="catalog-group-count">3</span></h3>
+            <a class="catalog-card card-keno" href="/game/keno" data-game="keno" data-category="strategy">
+              <span class="catalog-no">10</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-keno"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Keno">Кено</span><span class="catalog-sub" data-en="field 12–24, draw of 5">поле 12–24, розыгрыш 5 чисел</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-mines" href="/game/mines" data-game="mines" data-category="strategy">
+              <span class="catalog-no">11</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-mines"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Mines">Мины</span><span class="catalog-sub" data-en="5×5 field, 1 to 24 mines">поле 5×5, от 1 до 24 мин</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+            <a class="catalog-card card-tower" href="/game/tower" data-game="tower" data-category="strategy">
+              <span class="catalog-no">12</span><span class="catalog-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-tower"/></svg></span>
+              <span class="catalog-copy"><span class="catalog-title" data-en="Tower">Башня</span><span class="catalog-sub" data-en="8 floors, 2 tiles each">8 этажей, по 2 плитки</span></span>
+              <span class="catalog-arrow" aria-hidden="true"></span>
+            </a>
+          </section>
         </div>
       </aside>
 
       <nav class="dock" aria-label="Быстрая навигация" data-en-aria="Quick navigation">
-        <a class="dock-link" href="#/lobby" data-route="lobby"><span class="dock-glyph" aria-hidden="true">◎</span><small data-en="Hall">Зал</small></a>
-        <a class="dock-link" href="#/history" data-route="history"><span class="dock-glyph" aria-hidden="true">◷</span><small data-en="History">История</small></a>
-        <a class="dock-link" href="#/wallet" data-route="wallet"><span class="dock-glyph" aria-hidden="true">◈</span><small data-en="Wallet">Кошелёк</small></a>
-        <button class="dock-link" id="dock-menu" type="button" aria-controls="sidebar" aria-expanded="false"><span class="dock-glyph" aria-hidden="true">⊞</span><small data-en="Tables">Столы</small></button>
+        <a class="dock-link" href="/" data-route="lobby"><span class="dock-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-hall"/></svg></span><small data-en="Hall">Зал</small></a>
+        <a class="dock-link" href="/history" data-route="history"><span class="dock-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg></span><small data-en="History">История</small></a>
+        <a class="dock-link" href="/wallet" data-route="wallet"><span class="dock-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><small data-en="Wallet">Кошелёк</small></a>
+        <button class="dock-link" id="dock-menu" type="button" aria-controls="sidebar" aria-expanded="false"><span class="dock-glyph" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-index"/></svg></span><small data-en="Tables">Столы</small></button>
       </nav>
       <div class="mobile-scrim hidden" id="mobile-scrim"></div>
     </div>
     <div class="modal-backdrop hidden" id="sbp-modal">
       <section class="auth-modal sbp-modal" role="dialog" aria-modal="true" aria-labelledby="sbp-modal-title">
-        <button class="modal-close" id="sbp-modal-close" type="button" aria-label="Закрыть" data-en-aria="Close">×</button>
-        <div class="eyebrow" data-en="TOP-UP · SBP">ПОПОЛНЕНИЕ · СБП</div>
+        <button class="modal-close" id="sbp-modal-close" type="button" aria-label="Закрыть" data-en-aria="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <div class="eyebrow" data-en="TOP-UP VIA SBP">ПОПОЛНЕНИЕ ЧЕРЕЗ СБП</div>
         <h2 id="sbp-modal-title" data-en="Transfer by QR code">Перевод по QR-коду</h2>
         <p data-en="Transfer the amount in your banking app. After the transfer the balance is credited manually by an administrator (within 5–10 minutes). IMPORTANT: put your first and last name in the transfer comment so we can identify your payment.">Переведите сумму в приложении банка. После перевода баланс будет зачислен администратором вручную (в течение 5-10 минут). ВАЖНО: при переводе укажите свои Имя и Фамилию, чтобы мы могли идентифицировать ваш платеж</p>
         <img class="sbp-qr hidden" id="sbp-qr" alt="Официальный QR-код СБП для перевода" data-en-alt="Official SBP QR code for the transfer" loading="lazy" decoding="async" width="240" height="240">
@@ -418,7 +434,7 @@
     </div>
     <div class="modal-backdrop hidden" id="auth-modal">
       <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <button class="modal-close" id="modal-close" aria-label="Закрыть" data-en-aria="Close">×</button>
+        <button class="modal-close" id="modal-close" aria-label="Закрыть" data-en-aria="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
         <div class="modal-mark" aria-hidden="true">L</div>
         <div class="eyebrow" data-en="WELCOME TO LUMI">ДОБРО ПОЖАЛОВАТЬ В LUMI</div>
         <h2 id="modal-title">Твоё место уже ждёт.</h2>
@@ -442,7 +458,7 @@
           <label><span data-en="Nickname">Никнейм</span><input id="nickname" type="text" placeholder="УдачливыйИгрок" data-en-ph="LuckyPlayer" minlength="2" maxlength="18" autocomplete="nickname" required></label>
           <label class="hidden" id="full-name-field"><span data-en="First and last name (as in the bank)">Имя и Фамилия (как в банке)</span><input id="full-name" type="text" minlength="5" maxlength="100" autocomplete="name" required></label>
           <label><span data-en="Password">Пароль</span><input id="account-password" type="password" minlength="12" maxlength="200" autocomplete="current-password" placeholder="Не короче 12 символов" data-en-ph="At least 12 characters" required><small class="phone-hint" id="password-hint">Не короче 12 символов — буквы и цифры.</small></label>
-          <button class="button button-primary auth-submit" id="auth-submit" type="submit"><span data-en="Create account">Создать аккаунт</span> <span aria-hidden="true">↗</span></button>
+          <button class="button button-primary auth-submit" id="auth-submit" type="submit"><span data-en="Create account">Создать аккаунт</span> <svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></button>
         </form>
         <p class="auth-error" id="auth-error" aria-live="polite"></p>
         <button class="auth-switch" id="auth-switch" type="button">Уже есть аккаунт? <b>Войти</b></button>
@@ -451,8 +467,8 @@
     </div>
     <script src="/phone-countries.js?v=atelier-v1"></script>
     <script src="/i18n.js?v=atelier-v1"></script>
-    <script src="/game-text.js?v=atelier-v1"></script>
-    <script src="/app.js?v=atelier-v5"></script>
+    <script src="/game-text.js?v=atelier-v2"></script>
+    <script src="/app.js?v=lumi-4"></script>
   </body>
 </html>
 

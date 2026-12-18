@@ -1,0 +1,1226 @@
+/* ==========================================================================
+   LumiGame · lumi.css — верхний слой оформления.
+
+   Что здесь есть:
+   · токены: графитовый холст, один бирюзовый акцент, Georgia в
+     заголовках и локальные Golos Text с Unbounded из /fonts (fonts.css),
+     шкала кегля и неодинаковые радиусы;
+   · иконки: спрайт <symbol> в index.html, размеры и обводка для .ico;
+   · перекрытия для шапки, групп столов зала, выписки за сутки и стола,
+     которые ставятся ПОСЛЕ skin.css / craft.css / mobile.css.
+
+   Правило по специфичности: старые слои уже перекрывают друг друга
+   селекторами вида `#game-view .play-button` и `#view[data-game] .x:nth-child(n)`.
+   Поэтому здесь всё, что должно победить, идёт от `.app-shell` или `#game-view`
+   и не опускается ниже трёх классов.
+   ========================================================================== */
+
+:root{
+  color-scheme: dark;
+
+  /* холст и поверхности: графит, в подтоне холодный синий, не чёрный и не коричневый */
+  --ink-950: #15181b;
+  --ink-900: #1c2024;
+  --ink-850: #22272c;
+  --ink-800: #292f35;
+  --ink-750: #323941;
+  --bg: var(--ink-900);
+  --sidebar: var(--ink-850);
+  --panel: var(--ink-850);
+  --panel-2: var(--ink-800);
+  --line: var(--hair);
+
+  /* текст: холодный светлый графит, подписи — приглушённый серо-бирюзовый */
+  --paper: #e4eef1;
+  --paper-dim: #bccdd2;
+  --muted: #93a6ab;
+  --muted-soft: #6b7f85;
+  --text: var(--paper);
+  --soft: var(--paper-dim);
+
+  /* линии */
+  --hair: rgba(226, 238, 241, 0.09);
+  --hair-strong: rgba(226, 238, 241, 0.2);
+  --craft-line: var(--hair);
+  --craft-line-strong: var(--hair-strong);
+
+  /* акцент: бирюза, единственный цвет кроме графита и текста. Имя --teal*
+     оставлено, чтобы старые слои подхватили цвет сами. */
+  --teal: #2ed3bd;
+  --teal-bright: #6ee9d7;
+  --teal-deep: #0d8f82;
+  --brass: var(--teal);
+  --mint: var(--teal-bright);
+  --violet: var(--teal-bright);
+  --sage: #9db6ba;
+  --steel: #8a9ba1;
+  /* старые имена (терракота, глина, вино из skin.css / craft.css) сведены
+     к серому и бирюзе, чтобы в интерфейсе не осталось второго акцента */
+  --clay: var(--steel);
+  --clay-deep: var(--teal-deep);
+  --wine: var(--muted);
+  --pink: var(--muted);
+
+  /* шрифты: заголовки — Georgia из системы (без сети и без FOUT), текст — Golos
+     Text, цифры и индексы — Unbounded. Unbounded во всех заголовках давал ровно
+     тот «промптовый» вид, от которого здесь уходим. */
+  --font-display: Georgia, "PT Serif", "DejaVu Serif", "Times New Roman", serif;
+  --font-body: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Unbounded", "Golos Text", ui-monospace, monospace;
+
+  /* шкала кегля */
+  --fs-micro: 10.5px;
+  --fs-note: 11.5px;
+  --fs-small: 12.5px;
+  --fs-text: 14px;
+  --fs-lead: 15.5px;
+  --fs-label: 11px;
+  --fs-title: 16px;
+
+  /* геометрия: углы неодинаковые — левый верхний строгий, правый нижний срезан.
+     Симметричный радиус у всех карточек и есть тот «стерильный» вид. */
+  --r-xs: 2px 2px 2px 0;
+  --r-sm: 5px 5px 5px 1px;
+  --r-md: 9px 9px 9px 3px;
+  --r-lg: 14px 14px 14px 5px;
+  --r-xl: 20px 20px 20px 7px;
+  --shadow-soft: 0 30px 70px -46px rgba(0, 0, 0, 0.92);
+  --shell-pad: clamp(16px, 3vw, 40px);
+}
+
+html{ background: var(--ink-950); }
+
+body{
+  background: var(--ink-900);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: var(--fs-text);
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+::selection{ background: rgba(46,211,189, 0.32); color: var(--paper); }
+
+:where(a, button, input, select, summary, [tabindex]):focus-visible{
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 3px;
+}
+
+/* ── Иконки ─────────────────────────────────────────────────────────────── */
+
+.icon-sprite{ display: none; }
+
+.ico{
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.16em;
+  pointer-events: none;
+}
+
+/* ── Заголовки и подписи ────────────────────────────────────────────────── */
+
+:where(h1, h2, h3, .deck-title, .cover-title){
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+}
+
+/* Микро-подписи: раньше они шли с разрядкой 0.22–0.24em и читались как
+   шум. Теперь это обычный мелкий набор, разрядка только у цифр-индексов. */
+.eyebrow{
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+}
+
+/* ── Верхняя панель ─────────────────────────────────────────────────────── */
+
+.app-shell .toprail{
+  border-bottom: 1px solid var(--hair);
+  background: var(--ink-950);
+}
+
+.app-shell .brand{ gap: 12px; }
+
+.app-shell .brand-mark{
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(46,211,189, 0.5);
+  border-radius: var(--r-sm);
+  color: var(--teal);
+  font: 500 17px/1 var(--font-display);
+}
+
+.app-shell .brand-word{
+  color: var(--paper);
+  font: 600 19px/1 var(--font-display);
+  letter-spacing: 0.005em;
+}
+
+.app-shell .rail-nav{ gap: 2px; }
+
+.app-shell .rail-nav .nav-link{
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font: 500 13px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .rail-nav .nav-link .ico{ width: 17px; height: 17px; color: var(--muted-soft); transition: color 0.16s ease; }
+.app-shell .rail-nav .nav-link:hover{ color: var(--paper); background: rgba(226,238,241, 0.05); }
+.app-shell .rail-nav .nav-link:hover .ico{ color: var(--paper-dim); }
+
+/* Активный раздел отмечен формой, а не только цветом: под пунктом короткая
+   горчичная планка, рамка-коробка из skin.css снята. */
+.app-shell .rail-nav .nav-link[aria-current="page"],
+.app-shell .rail-nav .nav-link.active{
+  border-color: transparent;
+  background: transparent;
+  color: var(--paper);
+}
+
+.app-shell .rail-nav .nav-link[aria-current="page"] .ico,
+.app-shell .rail-nav .nav-link.active .ico{ color: var(--teal); }
+
+.app-shell .rail-nav .nav-link.active::after,
+.app-shell .rail-nav .nav-link[aria-current="page"]::after{
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--teal);
+  border-radius: 1px 1px 0 0;
+}
+
+/* Баланс: цифры Unbounded, подпись — строчная, без капса */
+.app-shell .balance-pill{
+  gap: 9px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-sm);
+  background: var(--ink-850);
+  color: var(--paper);
+  font: 500 13px/1 var(--font-mono);
+  letter-spacing: 0;
+}
+
+.app-shell .balance-pill .balance-symbol{ width: 15px; height: 15px; color: var(--teal); }
+.app-shell .balance-pill #coin-count{ font-variant-numeric: tabular-nums; }
+.app-shell .balance-pill small{
+  color: var(--muted-soft);
+  font: 500 11px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Кнопки: одна форма на весь сайт */
+.app-shell .button{
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-sm);
+  font: 500 13px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.app-shell .button-primary{
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #0b1f1e;
+  font-weight: 600;
+}
+
+.app-shell .button-primary:hover:not(:disabled){ border-color: var(--teal-bright); background: var(--teal-bright); color: #0b1f1e; }
+.app-shell .button-primary:active:not(:disabled){ background: var(--teal-deep); border-color: var(--teal-deep); color: var(--paper); }
+
+.app-shell .button-quiet{ border-color: var(--hair-strong); background: transparent; color: var(--paper-dim); }
+.app-shell .button-quiet:hover:not(:disabled){ border-color: var(--paper-dim); background: rgba(226,238,241, 0.05); color: var(--paper); }
+
+.app-shell .button:disabled{ opacity: 0.45; }
+
+/* «Создать аккаунт» — не плоская заливка: тёплый градиент, светлая кромка
+   и плюс перед подписью. На узком экране плюс остаётся один (см. ниже). */
+.app-shell #account-actions #register-open{
+  gap: 6px;
+  border-color: var(--teal-bright);
+  background: linear-gradient(180deg, #3fdcc9 0%, var(--teal) 54%, #12877c 100%);
+  box-shadow: inset 0 1px 0 rgba(204,251,241, 0.34), 0 12px 22px -18px rgba(46,211,189, 0.9);
+  color: #0b1f1e;
+}
+
+.app-shell #account-actions #register-open::before{
+  content: "+";
+  font: 500 15px/1 var(--font-body);
+  opacity: 0.8;
+  transform: translateY(-0.03em);
+}
+
+.app-shell #account-actions #register-open:hover:not(:disabled){
+  border-color: #93f0e3;
+  background: linear-gradient(180deg, #78ebdd 0%, var(--teal-bright) 56%, var(--teal) 100%);
+  color: #0b1f1e;
+}
+
+.app-shell #account-actions #register-open:active:not(:disabled){
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: var(--paper);
+}
+
+.app-shell .profile{ border-radius: var(--r-sm); letter-spacing: 0; font-size: 12.5px; }
+.app-shell .avatar{ border-radius: var(--r-sm); background: rgba(46,211,189, 0.14); color: var(--teal-bright); }
+.app-shell .logout-button{ border-radius: var(--r-sm); color: var(--muted-soft); }
+.app-shell .logout-button:hover{ color: var(--paper); }
+
+.app-shell .support-button{ border-radius: var(--r-sm); letter-spacing: 0; font-size: 13px; text-transform: none; }
+.app-shell .support-button .ico{ width: 17px; height: 17px; }
+.app-shell .support-glyph{ color: var(--teal); }
+
+.app-shell .lang-switch button{ letter-spacing: 0.04em; }
+/* Выбранный язык — бирюзовая подложка, а не белая плашка из skin.css. */
+.app-shell .lang-switch button[aria-pressed="true"]{
+  background: rgba(46,211,189, 0.18);
+  color: var(--teal-bright);
+}
+
+.app-shell .rail-all{
+  letter-spacing: 0;
+  font: 500 13px/1 var(--font-body);
+  text-transform: none;
+  border-radius: var(--r-sm);
+}
+
+.app-shell .rail-all span:last-child{ color: var(--muted-soft); }
+
+/* ── Зал: группы столов ─────────────────────────────────────────────────── */
+
+.app-shell .hall{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(264px, 27vw, 332px);
+  column-gap: clamp(22px, 3.2vw, 52px);
+  row-gap: 26px;
+  align-items: start;
+}
+
+.app-shell .hall-main{ min-width: 0; }
+
+/* Шапка зала: только заголовок и подзаголовок, без штампа 18+ у правого
+   края — сетка в одну колонку, чтобы текст не уезжал от левой линии. */
+.app-shell .lobby-head{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: clamp(14px, 1.8vw, 22px);
+  border-bottom: 1px solid var(--hair-strong);
+}
+
+.app-shell .lobby-head h1{
+  min-width: 0;
+  margin: 0;
+  color: var(--paper);
+  font: 600 clamp(32px, 4vw, 54px) / 1.02 var(--font-display);
+  letter-spacing: -0.022em;
+  text-align: left;
+  text-wrap: balance;
+}
+
+/* Подзаголовок отделён от названия короткой бирюзовой линейкой.
+   Селектор привязан к .lobby-sub: слово «Зал» в заголовке тоже в span,
+   чтобы переводиться через data-en, и блочным быть не должно. */
+.app-shell .lobby-head h1 .lobby-sub{
+  display: block;
+  max-width: 44ch;
+  margin-top: 0.62em;
+  padding-top: 12px;
+  background: linear-gradient(var(--teal), var(--teal)) left top / 30px 1px no-repeat;
+  color: var(--muted);
+  font: 400 clamp(14px, 1.3vw, 16.5px) / 1.55 var(--font-body);
+  letter-spacing: 0;
+}
+
+.app-shell .hall-group{ margin-top: clamp(22px, 2.8vw, 36px); }
+
+/* Заголовок группы: горчичная засечка слева вместо ровной линии на всю ширину */
+.app-shell .hall-group-title{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 10px 24px;
+  border-bottom: 1px solid var(--hair-strong);
+  background: linear-gradient(var(--teal), var(--teal)) left 0.52em / 14px 2px no-repeat;
+  color: var(--paper);
+  font: 600 15.5px/1.25 var(--font-display);
+  letter-spacing: 0;
+}
+
+.app-shell .hall-group-count,
+.app-shell .catalog-group-count{
+  color: var(--muted-soft);
+  font: 500 11px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Строка стола: номер слева, имя и характеристика, под ними описание в две
+   строки. Первые строки зала («С чего начать») набраны крупнее остальных. */
+.app-shell .hall-row{
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 10px;
+  grid-template-areas:
+    "no name go"
+    "no meta go"
+    "no desc go";
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px 4px 14px 2px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--paper);
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.app-shell .hall-row:hover,
+.app-shell .hall-row:focus-visible{
+  background: rgba(226,238,241, 0.035);
+  border-bottom-color: var(--hair-strong);
+  box-shadow: inset 2px 0 0 var(--teal);
+}
+
+.app-shell .hall-row:hover .hall-row-name,
+.app-shell .hall-row:focus-visible .hall-row-name{
+  text-decoration: underline;
+  text-decoration-color: var(--teal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.app-shell .hall-row:active{ background: rgba(226,238,241, 0.07); transform: translateY(1px); }
+
+.app-shell .hall-row.is-hot{ border-bottom-color: rgba(46,211,189, 0.5); }
+
+.app-shell .hall-row-no{
+  grid-area: no;
+  align-self: start;
+  padding-top: 3px;
+  color: var(--muted-soft);
+  font: 500 11px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .hall-row-name{
+  grid-area: name;
+  min-width: 0;
+  color: var(--paper);
+  font: 600 17.5px/1.2 var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+.app-shell .hall-row-meta{
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 3px;
+}
+
+.app-shell .hall-row-spec{
+  color: var(--muted);
+  font: 400 12px/1.4 var(--font-body);
+}
+
+.app-shell .hall-row-live{
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid rgba(46,211,189, 0.45);
+  border-radius: var(--r-xs);
+  color: var(--teal-bright);
+  font: 500 10.5px/1.1 var(--font-body);
+  letter-spacing: 0.01em;
+}
+
+.app-shell .hall-row-live[hidden]{ display: none; }
+
+/* Метка живого раунда у Crash: точка пульсирует, как часы приёма ставок */
+.app-shell .hall-row-tag{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px 2px 6px;
+  border-radius: var(--r-xs);
+  background: rgba(46,211,189, 0.12);
+  color: var(--teal-bright);
+  font: 500 10.5px/1.2 var(--font-body);
+  letter-spacing: 0.01em;
+}
+
+.app-shell .hall-row-tag i{
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--teal-bright);
+  animation: hall-live-pulse 2.4s ease-out infinite;
+}
+
+@keyframes hall-live-pulse{
+  0%{ box-shadow: 0 0 0 0 rgba(110,233,215, 0.55); }
+  70%{ box-shadow: 0 0 0 6px rgba(110,233,215, 0); }
+  100%{ box-shadow: 0 0 0 0 rgba(110,233,215, 0); }
+}
+
+/* Маленькая иконка стола в строке характеристики — только у двух столов */
+.app-shell .hall-row-glyph{
+  width: 15px;
+  height: 15px;
+  color: var(--muted-soft);
+  transition: color 0.16s ease;
+}
+
+.app-shell .hall-row:hover .hall-row-glyph,
+.app-shell .hall-row:focus-visible .hall-row-glyph{ color: var(--teal); }
+
+.app-shell .hall-row-desc{
+  grid-area: desc;
+  max-width: 66ch;
+  margin-top: 6px;
+  color: var(--paper-dim);
+  font: 400 13.5px/1.62 var(--font-body);
+}
+
+/* Указатель перехода: один и тот же шеврон на всех строках и делал список
+   «сгенерированным циклом». Теперь у каждой группы свой знак:
+   «С чего начать» — уголок, «Множитель» — штрих, «Колесо, кубики, монеты» —
+   точка, вытягивающаяся в штрих, «Числа, клетки, этажи» — без знака:
+   там строка отвечает только золотой линией слева и подчёркиванием имени. */
+.app-shell .hall-row-go{
+  position: relative;
+  grid-area: go;
+  align-self: center;
+  justify-self: end;
+  width: 16px;
+  height: 10px;
+}
+
+.app-shell .hall-row-go::before{
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 13px;
+  height: 1px;
+  background: var(--muted-soft);
+  transform: translateY(-50%);
+  transition: width 0.18s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.app-shell .hall-group-start .hall-row-go::before{
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid var(--muted-soft);
+  border-right: 1px solid var(--muted-soft);
+  background: transparent;
+  transform: translateY(-70%);
+  transition: transform 0.18s ease, border-color 0.16s ease;
+}
+
+.app-shell .hall-group-chance .hall-row-go::before{
+  width: 5px;
+  height: 5px;
+  background: var(--muted-soft);
+}
+
+.app-shell .hall-group-field .hall-row-go::before{ content: none; }
+
+.app-shell .hall-row:hover .hall-row-go::before,
+.app-shell .hall-row:focus-visible .hall-row-go::before{
+  width: 20px;
+  background: var(--teal-bright);
+}
+
+.app-shell .hall-group-start .hall-row:hover .hall-row-go::before,
+.app-shell .hall-group-start .hall-row:focus-visible .hall-row-go::before{
+  width: 8px;
+  background: transparent;
+  border-color: var(--teal-bright);
+  transform: translate(2px, -70%);
+}
+
+.app-shell .hall-group-chance .hall-row:hover .hall-row-go::before,
+.app-shell .hall-group-chance .hall-row:focus-visible .hall-row-go::before{
+  width: 14px;
+  height: 1px;
+}
+
+/* Две входные строки зала: горчичная планка слева, тёплый подтон и кегль выше.
+   Остальные строки остаются ровными — так список читается как выписка, а не сетка. */
+.app-shell .hall-row-lead{
+  padding: 18px 6px 18px 14px;
+  border-left: 2px solid var(--teal);
+  background: linear-gradient(90deg, rgba(46,211,189, 0.07), transparent 46%);
+}
+
+.app-shell .hall-row-lead .hall-row-no{ color: var(--teal); }
+
+.app-shell .hall-row-lead .hall-row-name{
+  font-size: clamp(20px, 1.85vw, 24px);
+  letter-spacing: -0.012em;
+}
+
+.app-shell .hall-row-lead .hall-row-desc{ font-size: 14.5px; line-height: 1.58; }
+
+/* У входных строк уже есть горчичная планка слева — на наведении её только
+   подсвечиваем, вторую линию из тени не рисуем. */
+.app-shell .hall-row-lead:hover,
+.app-shell .hall-row-lead:focus-visible{
+  box-shadow: none;
+  border-left-color: var(--teal-bright);
+}
+
+.app-shell .footer-brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Выписка за сутки: сводка и последние раунды ────────────────────────── */
+
+/* Сводка идёт рядом со списком и держится в кадре, пока листаешь зал:
+   так правая колонка не «уезжает» вниз и не выглядит приклеенной. */
+.app-shell .hall-rail{
+  position: sticky;
+  top: 86px;
+  align-self: start;
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  max-height: calc(100vh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--hair);
+  border-top: 2px solid var(--teal);
+  border-radius: var(--r-lg);
+  background: var(--ink-850);
+}
+
+.app-shell .rail-title{
+  margin: 0;
+  color: var(--paper);
+  font: 600 18px/1.2 var(--font-display);
+  letter-spacing: -0.008em;
+}
+
+.app-shell .rail-state{
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font: 400 12px/1.45 var(--font-body);
+}
+
+/* Точка показывает фактическую связь с пульсом клуба: контур — данные ещё не пришли
+   или запрос не удался, заливка — /api/club/pulse ответил. */
+.app-shell .status-dot{
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: 1px solid var(--muted-soft);
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.app-shell .rail-state .status-dot{ margin-top: 4px; }
+
+.app-shell #club-status.is-live .status-dot{
+  border-color: var(--teal);
+  background: var(--teal);
+}
+
+/* Сводка за сутки: одна крупная цифра (раунды) и две мелкие метрики под ней.
+   Раньше это была ровная таблица из трёх одинаковых нулей — виджет из UI-кита. */
+.app-shell .rail-lead{
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0 12px;
+}
+
+.app-shell .rail-lead strong{
+  color: var(--paper);
+  font: 500 clamp(30px, 2.7vw, 38px) / 0.95 var(--font-mono);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .rail-lead span{
+  color: var(--muted);
+  font: 400 12px/1.3 var(--font-body);
+}
+
+.app-shell .rail-lead[hidden],
+.app-shell .rail-lead-empty[hidden],
+.app-shell .rail-stats[hidden]{ display: none; }
+
+/* Пустые сутки: вместо нулей — фраза и вход в стол */
+.app-shell .rail-lead-empty{
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0 4px;
+  color: var(--paper-dim);
+  font: 400 13px/1.5 var(--font-body);
+}
+
+.app-shell .rail-cta{
+  justify-self: start;
+  padding: 6px 11px 5px;
+  border: 1px solid rgba(46,211,189, 0.55);
+  border-radius: var(--r-sm);
+  color: var(--teal-bright);
+  font: 500 12.5px/1.2 var(--font-body);
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.app-shell .rail-cta:hover,
+.app-shell .rail-cta:focus-visible{
+  border-color: var(--teal-bright);
+  background: rgba(46,211,189, 0.14);
+  color: var(--paper);
+}
+
+/* Две оставшиеся метрики — не колонки таблицы: между ними короткий пунктир,
+   лучший занос набран крупнее и горчицей. */
+.app-shell .rail-stats{
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 0 16px;
+  margin: 0;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--hair);
+}
+
+.app-shell .rail-stat{ min-width: 0; }
+
+.app-shell .rail-stat dt{
+  color: var(--muted-soft);
+  font: 400 11px/1.3 var(--font-body);
+}
+
+.app-shell .rail-stat dd{
+  margin: 6px 0 0;
+  color: var(--paper-dim);
+  font: 500 14px/1 var(--font-mono);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .rail-stat-best{
+  padding-left: 16px;
+  border-left: 1px dashed var(--hair-strong);
+}
+
+.app-shell .rail-stat-best dd{
+  color: var(--teal-bright);
+  font-size: 19px;
+}
+
+.app-shell .rail-sub{
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px/1.2 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.app-shell .rail-note{
+  margin: 0;
+  color: var(--muted-soft);
+  font: 400 11.5px/1.5 var(--font-body);
+}
+
+/* Переходы из сводки в справочник: вместо примечания-дисклеймера */
+.app-shell .rail-more{
+  display: grid;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.app-shell .rail-more .rail-sub{ margin-bottom: 6px; }
+
+.app-shell .rail-link{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--hair);
+  color: var(--paper-dim);
+  font: 400 12.5px/1.4 var(--font-body);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.app-shell .rail-link:last-child{ border-bottom: 0; }
+.app-shell .rail-link small{ color: var(--muted-soft); font-size: 11px; text-align: right; }
+.app-shell .rail-link:hover,
+.app-shell .rail-link:focus-visible{ color: var(--teal-bright); }
+.app-shell .rail-link:hover small{ color: var(--muted); }
+
+/* Скелетон последних раундов: три серые полосы, пока /api/club/pulse молчит */
+.app-shell .hall-rail .pulse-ticker-skeleton{
+  height: 36px;
+  border-bottom: 1px solid var(--hair);
+  background: linear-gradient(90deg, transparent 0, rgba(226,238,241, 0.07) 45%, transparent 90%) 0 0 / 220px 100% no-repeat;
+  animation: rail-shimmer 1.6s linear infinite;
+}
+
+.app-shell .hall-rail .pulse-ticker-skeleton:last-child{ border-bottom: 0; }
+
+@keyframes rail-shimmer{
+  from{ background-position: -220px 0; }
+  to{ background-position: calc(100% + 220px) 0; }
+}
+
+.app-shell .hall-rail .pulse-ticker{
+  display: grid;
+  gap: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 0;
+  overflow: visible;
+}
+
+.app-shell .hall-rail .pulse-ticker-item{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "game mult"
+    "who when";
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+  font: 400 12.5px/1.35 var(--font-body);
+  transition: background-color 0.15s ease;
+}
+
+.app-shell .hall-rail .pulse-ticker-item:last-child{ border-bottom: 0; }
+.app-shell .hall-rail .pulse-ticker-item:hover{ background: rgba(226,238,241, 0.035); }
+
+.app-shell .hall-rail .pulse-ticker-game{
+  grid-area: game;
+  overflow: hidden;
+  color: var(--paper);
+  font: 500 13px/1.3 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .hall-rail .pulse-ticker-mult{
+  grid-area: mult;
+  color: var(--teal-bright);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .hall-rail .pulse-ticker-who{
+  grid-area: who;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .hall-rail .pulse-ticker-when{
+  grid-area: when;
+  color: var(--muted-soft);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.app-shell .hall-rail .pulse-ticker-empty{
+  padding: 2px 0 0;
+  color: var(--muted-soft);
+  font: 400 12.5px/1.5 var(--font-body);
+}
+
+/* ── Индекс столов в боковой панели: группы и характеристики ────────────── */
+
+.app-shell .sidebar .catalog-group + .catalog-group{ margin-top: 12px; }
+
+.app-shell .sidebar .catalog-group-title{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 4px 8px 19px;
+  border-bottom: 1px solid var(--hair-strong);
+  background: linear-gradient(var(--teal), var(--teal)) 0 15px / 12px 2px no-repeat;
+  color: var(--muted);
+  font: 600 13px/1.2 var(--font-display);
+  letter-spacing: 0;
+}
+
+.app-shell .sidebar .catalog-card{ padding: 10px 8px 10px 4px; }
+
+.app-shell .sidebar .catalog-title{
+  font: 600 14px/1.25 var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+.app-shell .sidebar .catalog-sub{
+  color: var(--muted);
+  font: 400 11.5px/1.35 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.app-shell .sidebar .catalog-glyph{ color: var(--muted-soft); }
+
+.app-shell .sidebar .catalog-card:hover .catalog-glyph,
+.app-shell .sidebar .catalog-card:focus-visible .catalog-glyph,
+.app-shell .sidebar .catalog-card[aria-current="true"] .catalog-glyph{ color: var(--teal); }
+
+.app-shell .sidebar .catalog-card:hover,
+.app-shell .sidebar .catalog-card:focus-visible{ background: rgba(226,238,241, 0.045); }
+
+.app-shell .sidebar .catalog-card-lead{ padding: 14px 8px 14px 4px; }
+.app-shell .sidebar .catalog-card-lead .catalog-title{ font-size: 16px; }
+
+/* Знак клуба в окне входа: та же плоская плашка, что и в шапке */
+.modal-mark,
+.app-shell .brand-icon,
+.brand-icon{
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-sm);
+  background: var(--ink-800);
+  box-shadow: none;
+  color: var(--teal);
+  font: 500 18px/1 var(--font-display);
+  transform: none;
+}
+
+/* ── Стол: голова, доска, панель ставки ─────────────────────────────────── */
+
+.app-shell .back-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .back-link .ico{ width: 14px; height: 14px; }
+.app-shell .back-link:hover{ color: var(--paper); }
+
+.app-shell .game-title-block .eyebrow{ color: var(--muted-soft); }
+.app-shell .game-title-block h1{
+  margin: 10px 0 10px;
+  font: 600 clamp(30px, 3.2vw, 44px) / 1.04 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.app-shell .game-title-block p{ max-width: 58ch; font: 400 14.5px/1.66 var(--font-body); }
+
+.app-shell .game-rules summary{
+  color: var(--muted);
+  font: 500 12.5px/1.4 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .game-rules summary::before{ color: var(--teal); }
+
+.app-shell .game-rules p{
+  border-left: 1px solid rgba(46,211,189, 0.5);
+  color: var(--muted);
+  font: 400 13px/1.65 var(--font-body);
+}
+
+.app-shell .game-head .table-spec-key{ letter-spacing: 0.02em; color: var(--muted-soft); }
+.app-shell .game-head .table-spec-value{ font-size: 11.5px; letter-spacing: 0.02em; color: var(--paper-dim); }
+.app-shell .game-head .table-spec-format{ border-left-color: rgba(46,211,189, 0.55); }
+
+.app-shell .game-board-shell{ border-radius: var(--r-md); background: var(--ink-850); }
+
+.app-shell .board-topline{
+  height: 44px;
+  color: var(--muted);
+  font: 500 12px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .board-live i{ background: var(--teal); }
+.app-shell .round-number{ color: var(--muted-soft); font: 500 11px/1 var(--font-mono); letter-spacing: 0.02em; }
+.app-shell .board-message{ padding: 14px 16px; font: 400 13px/1.55 var(--font-body); }
+
+.app-shell .bet-panel{ border-radius: var(--r-md); }
+.app-shell .panel-heading h2{
+  margin-top: 6px;
+  font: 600 21px/1.2 var(--font-display);
+  letter-spacing: -0.008em;
+}
+.app-shell .panel-mark{ color: var(--muted-soft); font: 500 15px/1 var(--font-mono); }
+
+.app-shell .bet-label{
+  margin: 16px 0 7px;
+  color: var(--muted);
+  font: 500 12.5px/1.3 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .bet-input-row{ border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.32); }
+.app-shell .bet-input-row:focus-within{ border-color: var(--teal); }
+.app-shell .bet-input-row input{ font: 500 18px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.app-shell .bet-input-row span{ color: var(--muted-soft); font: 500 11px/1 var(--font-body); letter-spacing: 0; }
+
+.app-shell .bet-boundaries button{
+  border-radius: var(--r-xs);
+  font: 500 11px/1 var(--font-body);
+  letter-spacing: 0;
+}
+
+.app-shell .bet-boundaries button:hover:not(:disabled){
+  border-color: var(--teal);
+  background: rgba(46,211,189, 0.14);
+  color: var(--paper);
+}
+
+.app-shell .bet-presets{ grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+.app-shell .bet-presets button{
+  border-radius: var(--r-xs);
+  font: 500 12px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .bet-presets button:hover,
+.app-shell .bet-presets button.selected{
+  border-color: var(--teal);
+  background: rgba(46,211,189, 0.16);
+  color: var(--paper);
+}
+
+.app-shell .option-control > span{
+  color: var(--muted);
+  font: 500 12px/1.4 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.app-shell .option-button{
+  border-radius: var(--r-xs);
+  font: 500 12px/1.2 var(--font-body);
+  letter-spacing: 0;
+}
+
+.app-shell .option-button:hover,
+.app-shell .option-button.active{
+  border-color: var(--teal);
+  background: rgba(46,211,189, 0.16);
+  color: var(--paper);
+}
+
+.app-shell .multiplier-row input{ accent-color: var(--teal); }
+.app-shell .multiplier-row output{ font: 500 12.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.app-shell .slider-ends{ font: 500 11px/1 var(--font-mono); letter-spacing: 0.02em; }
+
+/* Главная кнопка стола: сплошная бирюза, тёмный текст */
+.app-shell #game-view .play-button{
+  min-height: 48px;
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #0b1f1e;
+  font: 600 13.5px/1 var(--font-body);
+  letter-spacing: 0;
+}
+
+.app-shell #game-view .play-button span{ font-size: inherit; }
+.app-shell #game-view .play-button .ico{ width: 16px; height: 16px; }
+
+.app-shell #game-view .play-button:hover:not(:disabled){
+  border-color: var(--teal-bright);
+  background: var(--teal-bright);
+  color: #0b1f1e;
+}
+
+.app-shell #game-view .play-button:active:not(:disabled){ background: var(--teal-deep); border-color: var(--teal-deep); color: var(--paper); }
+
+.app-shell #game-view .play-button:disabled{
+  border-color: var(--hair-strong);
+  background: var(--ink-800);
+  color: var(--muted-soft);
+}
+
+.app-shell .button-loader{ border-color: rgba(10,31,29, 0.25); border-top-color: #0b1f1e; }
+
+.app-shell .panel-shortcuts{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--muted-soft);
+  font: 400 11.5px/1.4 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell .panel-shortcuts .ico{ width: 15px; height: 15px; }
+
+.app-shell .page-head h1{ font-weight: 600; letter-spacing: -0.02em; }
+.app-shell .page-head .eyebrow{ color: var(--muted-soft); }
+
+/* ── Иконки в старых блоках: список столов, док, модалки ───────────────── */
+
+.app-shell .catalog-glyph,
+.app-shell .dock-glyph{
+  display: grid;
+  place-items: center;
+}
+
+.app-shell .catalog-glyph .ico{ width: 18px; height: 18px; stroke-width: 1.5; }
+.app-shell .dock-glyph .ico{ width: 20px; height: 20px; }
+
+/* Мобильный док: активный раздел отмечен верхней горчичной планкой,
+   а не рамкой-коробкой из skin.css */
+.app-shell .dock-link{
+  position: relative;
+  border-radius: var(--r-sm);
+}
+
+.app-shell .dock-link.active{
+  border-color: transparent;
+  background: rgba(46,211,189, 0.08);
+  color: var(--paper);
+}
+
+.app-shell .dock-link.active .dock-glyph{ color: var(--teal); }
+
+.app-shell .dock-link.active::before{
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  background: var(--teal);
+  transform: translateX(-50%);
+}
+
+.app-shell .sheet-close,
+.app-shell .modal-close{ display: grid; place-items: center; }
+
+.app-shell .sheet-close .ico,
+.app-shell .modal-close .ico{ width: 18px; height: 18px; }
+
+.app-shell .lang-switch button{ text-transform: none; }
+
+/* ── Адаптив: те же 900px, что у mobile.css ────────────────────────────── */
+
+@media (max-width: 1040px){
+  .app-shell .hall{ grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+  /* В одну колонку сводка идёт под списком и больше не липнет к экрану */
+  .app-shell .hall-rail{ position: static; max-height: none; overflow: visible; padding: 16px; }
+}
+
+@media (max-width: 900px){
+  .app-shell .hall-row{ grid-template-columns: 28px minmax(0, 1fr) 10px; column-gap: 10px; }
+  .app-shell .hall-row-lead{ padding: 15px 4px 15px 12px; }
+  .app-shell .rail-stats{ gap: 0 14px; }
+
+  /* «Краткие правила» на узком экране — квадрат с «?» у заголовка стола */
+  .app-shell .game-rules { flex: 0 0 auto; margin: 0 0 0 auto; }
+
+  .app-shell .game-rules summary {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--hair-strong);
+    border-radius: var(--r-sm, 4px);
+    color: var(--muted);
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .app-shell .game-rules summary::after {
+    content: "?";
+    font: 500 14px/1 var(--font-mono);
+  }
+
+  .app-shell .game-rules[open] summary { border-color: var(--teal); color: var(--teal); }
+
+  /* Кнопка регистрации на телефоне: одна «＋» вместо двух (mobile.css рисует
+     плюс и через ::before на ≤520px, и через ::after на ≤400px) */
+  .app-shell #account-actions #register-open { justify-content: center; }
+  .app-shell #account-actions #register-open::after { content: none; }
+  .app-shell #account-actions #register-open::before {
+    content: "+";
+    font: 400 22px/1 var(--font-body);
+  }
+}
+
+@media (max-width: 520px){
+  .app-shell .hall-row{ grid-template-columns: 26px minmax(0, 1fr) 12px; }
+  .app-shell .hall-row-go{ width: 12px; }
+  .app-shell .hall-row-lead .hall-row-name{ font-size: 18px; }
+  .app-shell .hall-rail{ padding: 14px; }
+  .app-shell .rail-lead strong{ font-size: 30px; }
+  .app-shell .rail-stats{ gap: 0 12px; }
+  .app-shell .rail-stat dd{ font-size: 13.5px; }
+  .app-shell .rail-stat-best dd{ font-size: 17px; }
+}
+
+/* ── Меньше движения ───────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce){
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .app-shell .hall-row-go::before,
+  .app-shell .hall-row-tag i{ transition: none !important; }
+}
