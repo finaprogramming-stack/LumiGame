@@ -41,6 +41,22 @@
 
   .app-shell .top-actions{ gap: 8px; }
 
+  /* Онлайн в шапке: встаёт первым в ряду действий и прижимается к знаку
+     клуба — заполняет пустой промежуток слева от баланса. Высота вровень
+     с соседними кнопками-квадратами, но тише их: без заливки и рамки.
+     Слово «онлайн» рядом с числом остаётся только на широких экранах —
+     360–425px со входом заняты балансом, профилем и поддержкой (см. ниже). */
+  .app-shell .rail-online{
+    height: 36px;
+    gap: 6px;
+    margin-right: auto;
+    padding: 0 9px;
+    border-color: transparent;
+    background: transparent;
+    font-size: 11.5px;
+  }
+  .app-shell .rail-online b{ font-size: 12px; }
+
   .app-shell .support-button{ width: 44px; height: 44px; padding: 0; }
   .app-shell .support-button .ico{ width: 19px; height: 19px; }
 
@@ -465,6 +481,27 @@
     font: 400 11.5px/1.5 var(--font-body);
   }
 
+}
+
+/* ── Онлайн в шапке на узких экранах ─────────────────────────────────────
+   На 460px и меньше слово «онлайн» рядом с числом уже не помещается в
+   шапке со входом (баланс · профиль · поддержка), поэтому остаётся
+   компактный бейдж «точка + число». На 380px и меньше сжимаем отступы
+   бейджа, а на 340px и меньше, если игрок вошёл, счётчик уступает
+   место кнопкам: при 320px даже без него шапка занята целиком, и
+   наезжать на знак клуба он не должен. */
+@media (max-width: 460px){
+  .app-shell .rail-online-label{ display: none; }
+}
+
+@media (max-width: 380px){
+  .app-shell .top-actions{ gap: 6px; }
+  .app-shell .rail-online{ gap: 4px; padding: 0 2px; }
+  .app-shell .rail-online-dot{ width: 6px; height: 6px; }
+}
+
+@media (max-width: 340px){
+  .app-shell .toprail:has(#profile:not(.hidden)) .rail-online{ display: none; }
 }
 
 

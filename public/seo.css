@@ -537,9 +537,34 @@
 
 /* ---------- адаптивность ---------- */
 @media (max-width: 820px){
-  .seo-header { position: static; gap: 8px 12px; padding: 12px 16px; }
-  .seo-nav { order: 3; width: 100%; gap: 2px 2px; }
-  .seo-nav a { flex: 0 0 auto; min-height: 44px; padding: 8px 10px; }
+  /* Шапка остаётся на экране при прокрутке: на телефоне она собрана
+     компактно — бренд и «Играть» в первой строке, разделы одной
+     горизонтальной лентой без переноса, чтобы не занимать пол-экрана.
+     Раньше здесь стоял position: static, и шапка уезжала вверх вместе
+     с текстом. */
+  .seo-header{
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    gap: 0 12px;
+    padding: 4px 14px;
+    background: rgba(18, 21, 20, 0.97);
+  }
+  .seo-brand { min-height: 40px; }
+  .seo-brand-mark { width: 32px; height: 32px; font-size: 16px; }
+  .seo-play { min-height: 40px; padding: 8px 14px; }
+  .seo-nav{
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seo-nav::-webkit-scrollbar{ display: none; }
+  .seo-nav a { flex: 0 0 auto; min-height: 42px; padding: 8px 10px; }
   .seo-play { margin-left: auto; }
   .seo-main { padding: 14px 14px 40px; }
   .seo-crumbs { padding: 12px 14px 0; }

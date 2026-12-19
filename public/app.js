@@ -5466,9 +5466,109 @@ function initGameRules() {
   });
 }
 
+/* ── Онлайн в шапке ───────────────────────────────────────────────────────
+   Каждая видимая вкладка раз в 10 секунд отмечается на сервере
+   (POST /api/presence) и получает обратно число игроков на сайте прямо
+   сейчас. Сервер считает только тех, кто отмечался за последние 30 секунд;
+   при уходе со вкладки (visibility hidden) или закрытии страницы клиент
+   сразу снимает свою отметку, поэтому счётчик не держит «мёртвые» сессии.
+   Идентификатор живёт в sessionStorage: у каждой вкладки свой, перезагрузка
+   его сохраняет, а два окна одного браузера считаются двумя игроками. */
+const PRESENCE_PING_MS = 10 * 1000;
+const PRESENCE_STORAGE_KEY = "kosti-presence-id-v1";
+const onlineChip = document.querySelector("#rail-online");
+const onlineCount = document.querySelector("#online-count");
+let presenceId = "";
+let presenceTimer = 0;
+let presenceActive = false;
+
+function readPresenceId() {
+  try {
+    const stored = sessionStorage.getItem(PRESENCE_STORAGE_KEY);
+    if (stored && /^[a-zA-Z0-9_-]{8,64}$/.test(stored)) return stored;
+  } catch { /* приватный режим без хранилища */ }
+  const bytes = new Uint8Array(12);
+  if (window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+  const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  try { sessionStorage.setItem(PRESENCE_STORAGE_KEY, id); } catch { /* без памяти — id на одну загрузку */ }
+  return id;
+}
+
+function showOnline(value) {
+  const total = Number(value);
+  if (!Number.isFinite(total) || total < 0) return;
+  if (onlineCount) onlineCount.textContent = String(Math.round(total));
+  if (onlineChip) onlineChip.hidden = false;
+}
+
+async function pingPresence() {
+  if (!presenceId) return;
+  try {
+    const response = await fetch("/api/presence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ id: presenceId }),
+      cache: "no-store",
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    showOnline(data.online);
+  } catch {
+    /* счётчик — украшение шапки, игра и кошелёк от него не зависят */
+  }
+}
+
+function leavePresence() {
+  if (!presenceId) return;
+  const payload = JSON.stringify({ id: presenceId });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon("/api/presence/leave", new Blob([payload], { type: "application/json" }));
+    return;
+  }
+  void fetch("/api/presence/leave", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: payload,
+    cache: "no-store",
+    keepalive: true,
+  }).catch(() => {});
+}
+
+function startPresence() {
+  if (presenceActive) return;
+  presenceActive = true;
+  clearInterval(presenceTimer);
+  void pingPresence();
+  presenceTimer = setInterval(() => void pingPresence(), PRESENCE_PING_MS);
+}
+
+function stopPresence() {
+  if (!presenceActive) return;
+  presenceActive = false;
+  clearInterval(presenceTimer);
+  presenceTimer = 0;
+  leavePresence();
+}
+
+function initPresence() {
+  if (!onlineChip) return;
+  presenceId = readPresenceId();
+  startPresence();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPresence();
+    else startPresence();
+  });
+  window.addEventListener("pagehide", stopPresence);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) startPresence();
+  });
+}
+
 initLobby();
 initSupportChat();
 initGameRules();
+initPresence();
 
 /* Переключение языка: перерисовываем динамику без перезагрузки страницы. */
 function relocalizeUi() {

@@ -1191,15 +1191,10 @@
   }
 
   /* ── История ────────────────────────────────────────── */
-  .history-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 1px;
-    margin-bottom: 12px;
-  }
-  .history-summary article { gap: 4px; padding: 10px 8px; }
-  .history-summary article > span { font-size: 10px; letter-spacing: 0.1em; }
-  .history-summary article > b { font-size: clamp(13px, 3.8vw, 16px); }
-
+  /* Сводка — две карточки (раунды на сервере и строки на экране); третьей
+     колонки из старого «калькулятора» больше нет. Раскладку на две равные
+     колонки задаёт блок «ПЕРЕДЕЛКА · МОБИЛЬНЫЕ ПРАВИЛА» ниже вместе с
+     отступами .hs-item. */
   .history-row { gap: 10px; min-height: 52px; padding: 10px 4px; }
   .history-game { gap: 9px; min-width: 0; }
   .history-game-icon { width: 28px; height: 28px; flex: none; font-size: 12px; }

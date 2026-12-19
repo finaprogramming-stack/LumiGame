@@ -98,6 +98,14 @@ const CLUB_PULSE_GAMES = new Set([
 ]);
 const clubPulseState = { at: 0, value: null };
 
+/* Онлайн в шапке: живые вкладки отмечаются пульсом раз в 10 секунд,
+   сервер помнит отметку 30 секунд и считает только тех, кто отмечался
+   в этом окне. Карта живёт в памяти процесса: после перезапуска сервера
+   клиенты досылают пульс сами, а «мёртвые» адреса не переживают TTL. */
+const PRESENCE_TTL_MS = 30 * 1000;
+const PRESENCE_MAX_CLIENTS = 5000;
+const presenceClients = new Map();
+
 /* общий стол Crash: раунды идут по часам сервера при любом числе игроков */
 const CRASH_HISTORY_FILE = path.join(DATA_DIR, "crash-rounds.json");
 /* Банк дилера слотов: ставки − выплаты и суточный итог по МСК (00:00–24:00) */
@@ -1862,6 +1870,27 @@ async function handleApi(request, response, pathname) {
       return sendJson(response, 200, clubPulseSnapshot());
     }
 
+    /* Онлайн в шапке: вкладка отмечается пульсом и получает число игроков сейчас */
+    if (pathname === "/api/presence" && request.method === "POST") {
+      const id = normalizePresenceId(body.id);
+      if (!id) return sendJson(response, 400, { error: "Некорректный идентификатор присутствия." });
+      const now = Date.now();
+      presenceClients.delete(id);
+      presenceClients.set(id, now);
+      prunePresence(now);
+      while (presenceClients.size > PRESENCE_MAX_CLIENTS) {
+        presenceClients.delete(presenceClients.keys().next().value);
+      }
+      return sendJson(response, 200, { online: presenceClients.size, ttlSeconds: PRESENCE_TTL_MS / 1000 });
+    }
+
+    /* Вкладка ушла со страницы или свернулась — снимаем отметку сразу */
+    if (pathname === "/api/presence/leave" && request.method === "POST") {
+      const id = normalizePresenceId(body.id);
+      if (id) presenceClients.delete(id);
+      return sendJson(response, 200, { online: presenceOnline() });
+    }
+
     if (pathname === "/api/seo-health" && request.method === "GET") {
       return sendJson(response, 200, seo.seoHealth());
     }
@@ -3053,6 +3082,26 @@ function healthSnapshot() {
     assets: { versioned: assetVersionCache.size, compressed: compressedCache.size },
     memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
   };
+}
+
+/* ── Онлайн на сайте ──────────────────────────────────────────────────
+   Клиент присылает свой идентификатор вкладки и получает число игроков
+   прямо сейчас. Просроченные отметки вычищаются при каждом обращении,
+   поэтому счётчик не зависит от отдельного таймера и не копит мусор. */
+function normalizePresenceId(value) {
+  const id = typeof value === "string" ? value.trim() : "";
+  return /^[a-zA-Z0-9_-]{8,64}$/.test(id) ? id : "";
+}
+
+function prunePresence(now = Date.now()) {
+  for (const [id, seenAt] of presenceClients) {
+    if (now - seenAt > PRESENCE_TTL_MS) presenceClients.delete(id);
+  }
+}
+
+function presenceOnline(now = Date.now()) {
+  prunePresence(now);
+  return presenceClients.size;
 }
 
 /* Никнейм в публичной ленте показываем частично: первые две буквы и точки */
