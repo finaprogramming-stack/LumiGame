@@ -2,7 +2,7 @@
   "name": "lumi-club-demo",
   "private": true,
   "version": "1.0.0",
-  "description": "Lumi Club virtual coin games with manual balance management",
+  "description": "Kosti-Hudo virtual coin games with manual balance management",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js"
   },

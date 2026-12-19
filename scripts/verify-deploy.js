@@ -1,5 +1,5 @@
 /* =========================================================
-   LumiGame · проверка доставки коммита на продакшен.
+   Kosti-Hudo · проверка доставки коммита на продакшен.
    Сервер подставляет в ?v= sha256 содержимого ассета (12 hex),
    поэтому совпадение хэшей из HTML прода с файлами public/
    доказывает, что на проде именно этот чекаут.
@@ -41,7 +41,7 @@ function localHash(url) {
 }
 
 async function probe() {
-  const pageRes = await fetch(`${BASE}/`, { headers: { "cache-control": "no-cache", "user-agent": "LumiVerifyDeploy/1.0" } });
+  const pageRes = await fetch(`${BASE}/`, { headers: { "cache-control": "no-cache", "user-agent": "KostiHudoVerifyDeploy/1.0" } });
   if (!pageRes.ok) return { ok: false, reason: `GET / -> ${pageRes.status}` };
   const html = await pageRes.text();
   const prodVersions = new Map();
@@ -56,7 +56,7 @@ async function probe() {
     if (local === prodHash) matched += 1;
     else mismatches.push(`${url} prod=${prodHash} local=${local}`);
   }
-  const healthRes = await fetch(`${BASE}/api/health`, { headers: { "cache-control": "no-cache", "user-agent": "LumiVerifyDeploy/1.0" } });
+  const healthRes = await fetch(`${BASE}/api/health`, { headers: { "cache-control": "no-cache", "user-agent": "KostiHudoVerifyDeploy/1.0" } });
   const health = healthRes.ok ? await healthRes.json().catch(() => null) : null;
   return {
     ok: healthRes.ok && matched > 0 && mismatches.length === 0,

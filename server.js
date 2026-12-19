@@ -176,7 +176,7 @@ function acquireDataLock() {
         try { fs.unlinkSync(DATA_LOCK_FILE); } catch {}
         continue;
       }
-      throw new Error("Another Lumi server is already using this data directory.");
+      throw new Error("Another Kosti-Hudo server is already using this data directory.");
     }
   }
 }
@@ -3310,7 +3310,7 @@ if (require.main === module) {
   server.listen(PORT, HOST, () => {
     const address = server.address();
     const port = address && typeof address === "object" ? address.port : PORT;
-    console.log(`Lumi Casino demo is running at http://localhost:${port}`);
+    console.log(`Kosti-Hudo is running at http://localhost:${port}`);
     logNetworkAccess(port);
     console.log(`Server v${SERVER_VERSION}: brotli/gzip compression, ETag, content-hash asset versions.`);
     console.log("Virtual coin balances are stored in local JSON storage.");

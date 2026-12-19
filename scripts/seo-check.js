@@ -1,5 +1,5 @@
 /* =========================================================
-   LumiGame · проверка SEO-слоя.
+   Kosti-Hudo · проверка SEO-слоя.
    Запуск: node scripts/seo-check.js [baseUrl]
    По умолчанию: http://127.0.0.1:3100
    Подходит и для продакшена:
@@ -35,7 +35,7 @@ function request(pathname, options = {}) {
         port: target.port || (target.protocol === "https:" ? 443 : 80),
         path: `${target.pathname}${target.search}`,
         method,
-        headers: { "User-Agent": "LumiSeoCheck/1.0", Accept: "*/*", ...(host ? { Host: host } : {}), ...headers },
+        headers: { "User-Agent": "KostiHudoSeoCheck/1.0", Accept: "*/*", ...(host ? { Host: host } : {}), ...headers },
         timeout: 15000,
       },
       (res) => {
@@ -78,7 +78,7 @@ function collectLinks(html) {
 }
 
 (async () => {
-  console.log(`\n=== LumiGame SEO check: ${BASE} ===\n`);
+  console.log(`\n=== Kosti-Hudo SEO check: ${BASE} ===\n`);
 
   // 1. robots.txt
   const robots = await request("/robots.txt");
@@ -116,7 +116,7 @@ function collectLinks(html) {
   // 4. главная
   check("главная → 200 text/html", home.status === 200 && /text\/html/.test(home.headers["content-type"] || ""), `${home.bytes} bytes`);
   check("главная: canonical без параметров", home.body.includes('<link rel="canonical" href="https://www.kosti-hudo.online/">'));
-  check("главная: title с ключевым запросом", /<title[^>]*>[^<]*LumiGame[^<]*<\/title>/.test(home.body));
+  check("главная: title с ключевым запросом", /<title[^>]*>[^<]*Kosti-Hudo[^<]*<\/title>/.test(home.body));
   check("главная: meta description", /<meta name="description" content="[^"]{100,220}"/.test(home.body));
   check("главная: Open Graph + Twitter", home.body.includes('property="og:title"') && home.body.includes('name="twitter:card"'));
   check("главная: JSON-LD Organization/WebSite/FAQPage/HowTo/ItemList", ["Organization", "WebSite", "FAQPage", "HowTo", "ItemList"].every((t) => home.body.includes(`"@type":"${t}"`)));
@@ -126,7 +126,7 @@ function collectLinks(html) {
   check("главная: один <title>", (home.body.match(/<title/g) || []).length === 1);
   check("главная: один <meta name=description>", (home.body.match(/<meta name="description"/g) || []).length === 1);
   const firstH1 = (/<h1\b[\s\S]*?<\/h1>/.exec(home.body) || [""])[0];
-  check("главная: H1 лобби с ключевым запросом", firstH1.includes("LumiGame") && firstH1.includes("онлайн-казино"));
+  check("главная: H1 лобби с ключевым запросом", firstH1.includes("Kosti-Hudo") && firstH1.includes("онлайн-казино"));
   check("главная: lang=ru и закрытый </html>", home.body.includes('<html lang="ru">') && home.body.includes("</html>"));
   check("главная: SPA-скрипты на месте (app.js, i18n.js, game-text.js)", home.body.includes("/app.js") && home.body.includes("/i18n.js") && home.body.includes("/game-text.js"));
 

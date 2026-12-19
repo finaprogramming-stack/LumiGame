@@ -1,4 +1,4 @@
-# Генерация иконок и OG-обложки LumiGame (favicon, PWA-иконки, og-cover.png).
+# Генерация иконок и OG-обложки Kosti-Hudo (favicon, PWA-иконки, og-cover.png).
 # Запуск: pwsh -File scripts/generate-seo-assets.ps1
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
@@ -27,10 +27,15 @@ function New-IconBitmap([int]$size) {
   $k = [float]($size / 64)
   $points = @(
     (New-Object System.Drawing.PointF((20 * $k), (14 * $k))),
-    (New-Object System.Drawing.PointF((31 * $k), (14 * $k))),
-    (New-Object System.Drawing.PointF((31 * $k), (40 * $k))),
-    (New-Object System.Drawing.PointF((48 * $k), (40 * $k))),
-    (New-Object System.Drawing.PointF((48 * $k), (50 * $k))),
+    (New-Object System.Drawing.PointF((30 * $k), (14 * $k))),
+    (New-Object System.Drawing.PointF((30 * $k), (27 * $k))),
+    (New-Object System.Drawing.PointF((43 * $k), (14 * $k))),
+    (New-Object System.Drawing.PointF((54 * $k), (14 * $k))),
+    (New-Object System.Drawing.PointF((38 * $k), (32 * $k))),
+    (New-Object System.Drawing.PointF((55 * $k), (50 * $k))),
+    (New-Object System.Drawing.PointF((43 * $k), (50 * $k))),
+    (New-Object System.Drawing.PointF((30 * $k), (36 * $k))),
+    (New-Object System.Drawing.PointF((30 * $k), (50 * $k))),
     (New-Object System.Drawing.PointF((20 * $k), (50 * $k)))
   )
   $fg = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml("#092118"))
@@ -95,11 +100,11 @@ $mark = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::F
 $g.FillRectangle($mark, 86, 196, 112, 112)
 $letterFont = New-Object System.Drawing.Font("Segoe UI", 62, [System.Drawing.FontStyle]::Bold)
 $dark = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml("#092118"))
-$g.DrawString("L", $letterFont, $dark, 112, 202)
+$g.DrawString("K", $letterFont, $dark, 112, 202)
 # заголовок
 $titleFont = New-Object System.Drawing.Font("Segoe UI", 78, [System.Drawing.FontStyle]::Bold)
 $light = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml("#ede6da"))
-$g.DrawString("LUMIGAME", $titleFont, $light, 232, 186)
+$g.DrawString("KOSTI-HUDO", $titleFont, $light, 232, 186)
 # подзаголовок
 $subFont = New-Object System.Drawing.Font("Segoe UI", 27, [System.Drawing.FontStyle]::Regular)
 $muted = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml("#c9a75f"))

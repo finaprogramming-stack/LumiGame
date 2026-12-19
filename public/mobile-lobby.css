@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LumiGame · mobile-lobby.css — телефонное лобби (≤900px).
+   Kosti-Hudo · mobile-lobby.css — телефонное лобби (≤900px).
 
    Подключается последним, после lumi.css, и целиком живёт внутри
    @media (max-width: 900px): зал на десктопе не меняется ни на пиксель.
@@ -251,14 +251,26 @@
   .modal-backdrop .auth-switch{ font-size: 13px; }
   .modal-backdrop .auth-error{ font-size: 12px; }
 
-  /* Панель поддержки сидит над доком на всех ≤900px: правило из
-     mobile.css для ≤520px ставило её на bottom:8px, то есть под док */
+  /* Панель поддержки — отдельное плавающее окно вверху справа, а не лист
+     во всю ширину у нижней кромки. Клавиатура выезжает снизу и больше не
+     перекрывает ни переписку, ни поле ввода; ширина меньше экрана, поэтому
+     окно читается как отдельное окошко, а не как ещё один экран. Правила
+     mobile.css (≤520px), skin.css (≤720px) и play.css (≤860px) держали её
+     внизу — этот блок идёт последним и перебивает их по специфичности. */
   .app-shell .support-panel{
-    right: 8px;
-    bottom: calc(var(--dock-h) + var(--safe-b) + 8px);
-    left: 8px;
-    max-height: min(64dvh, 460px);
+    position: fixed;
+    z-index: 70;
+    top: calc(var(--rail-h) + var(--safe-t) + 8px);
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    width: min(340px, calc(100vw - 20px));
+    max-width: none;
+    max-height: min(60dvh, 440px);
+    border-radius: 14px;
   }
+  /* нижний safe-area окну вверху не нужен: оно не касается кромки экрана */
+  .app-shell .support-form{ padding-bottom: 10px; }
   .app-shell .support-close{ width: 44px; height: 44px; }
   .app-shell .support-close .ico{ width: 18px; height: 18px; }
   .app-shell .support-quick button{ min-height: 44px; padding: 0 13px; font-size: 11.5px; }
